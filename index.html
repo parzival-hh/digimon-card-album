@@ -1239,6 +1239,7 @@
   }
 </style>
 <link rel="stylesheet" href="css/pack-realism.css?v=13" />
+<link rel="stylesheet" href="css/skill-callout.css?v=1" />
 </head>
 <body>
 
@@ -1393,6 +1394,7 @@
 <script src="js/card-sfx.js?v=1"></script>
 <script src="js/tex-optimizer.js?v=1"></script>
 <script src="js/digital-bg.js?v=3"></script>
+<script src="js/skill-callout.js?v=1"></script>
 <script>
 (() => {
   // =========================================================
@@ -1520,7 +1522,7 @@
 
     uniform sampler2D uArt, uBg, uUi, uBloomNear, uBloomWide, uStr, uAvatar;
     uniform vec2 uView;
-    uniform float uCardAspect, uDepth, uGlow, uFoil, uFinish, uTime, uPass, uPixelW, uBgMode, uSurge, uSparkle;
+    uniform float uCardAspect, uDepth, uGlow, uFoil, uFinish, uTime, uPass, uPixelW, uBgMode, uSurge, uSparkle, uUiExpand;
 
     const vec3 LUMA = vec3(0.299, 0.587, 0.114);
     const vec3 GOLD = vec3(1.0, 0.78, 0.34);
@@ -1551,9 +1553,53 @@
       float inB = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
       return texture2D(uArt, clamp(uv, 0.0, 1.0)).a * inB;
     }
-    float sampleUiAlpha(vec2 uv) {
+    float roundedCardMask(vec2 uv) {
+      vec2 e = abs((uv - 0.5) * vec2(1.0, uCardAspect)) - (vec2(0.5, uCardAspect * 0.5) - vec2(0.045));
+      float d = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.045;
+      return 1.0 - smoothstep(-uPixelW, uPixelW, d);
+    }
+    float inUiZone1(vec2 uv) { return (uv.x < 0.30 && uv.y > 0.56) ? 1.0 : 0.0; }
+    float inUiZone2(vec2 uv) { return (uv.x > 0.60 && uv.y > 0.78) ? 1.0 : 0.0; }
+    float inUiZone3(vec2 uv) { return (uv.x >= 0.03 && uv.x <= 0.97 && uv.y > 0.22 && uv.y < 0.48) ? 1.0 : 0.0; }
+    float inUiZone4(vec2 uv) { return (uv.y <= 0.22) ? 1.0 : 0.0; }
+    float inUiZoneRest(vec2 uv) {
+      return (1.0 - inUiZone1(uv)) * (1.0 - inUiZone2(uv)) * (1.0 - inUiZone3(uv)) * (1.0 - inUiZone4(uv));
+    }
+    vec4 sampleUiZone(vec2 uv, float zoneMask, float alphaScale) {
       float inB = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
-      return texture2D(uUi, clamp(uv, 0.0, 1.0)).a * inB;
+      float w = inB * zoneMask * alphaScale;
+      if (w <= 0.0001) return vec4(0.0);
+      vec4 t = texture2D(uUi, clamp(uv, 0.0, 1.0));
+      return vec4(t.rgb, t.a * w * roundedCardMask(uv));
+    }
+    vec4 overUi(vec4 dst, vec4 src) {
+      float outA = src.a + dst.a * (1.0 - src.a);
+      vec3 outRgb = outA > 0.0001
+        ? (src.rgb * src.a + dst.rgb * dst.a * (1.0 - src.a)) / outA
+        : vec3(0.0);
+      return vec4(outRgb, outA);
+    }
+    float sampleUiAlpha(vec2 uv) {
+      float uiExp = clamp(uUiExpand, 0.0, 1.0);
+      float a = 0.0;
+      float m0 = inUiZoneRest(uv) * step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+      if (m0 > 0.5) a = max(a, texture2D(uUi, clamp(uv, 0.0, 1.0)).a);
+      vec2 u1 = uv - vec2(-0.22 * uiExp, 0.01 * uiExp);
+      float m1 = inUiZone1(u1) * step(0.0, u1.x) * step(u1.x, 1.0) * step(0.0, u1.y) * step(u1.y, 1.0);
+      if (m1 > 0.5) a = max(a, texture2D(uUi, clamp(u1, 0.0, 1.0)).a);
+      vec2 u2 = uv - vec2(0.22 * uiExp, 0.01 * uiExp);
+      float m2 = inUiZone2(u2) * step(0.0, u2.x) * step(u2.x, 1.0) * step(0.0, u2.y) * step(u2.y, 1.0);
+      if (m2 > 0.5) a = max(a, texture2D(uUi, clamp(u2, 0.0, 1.0)).a);
+      float fade3 = 1.0 - smoothstep(0.05, 0.52, uiExp);
+      if (fade3 > 0.001) {
+        vec2 u3 = uv - vec2(0.07 * uiExp, 0.05 * uiExp);
+        float m3 = inUiZone3(u3) * step(0.0, u3.x) * step(u3.x, 1.0) * step(0.0, u3.y) * step(u3.y, 1.0);
+        if (m3 > 0.5) a = max(a, texture2D(uUi, clamp(u3, 0.0, 1.0)).a * fade3);
+      }
+      vec2 u4 = uv - vec2(0.20 * uiExp, 0.0);
+      float m4 = inUiZone4(u4) * step(0.0, u4.x) * step(u4.x, 1.0) * step(0.0, u4.y) * step(u4.y, 1.0);
+      if (m4 > 0.5) a = max(a, texture2D(uUi, clamp(u4, 0.0, 1.0)).a);
+      return a;
     }
     float sampleAvatarAlpha(vec2 uv) {
       float inB = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
@@ -1626,13 +1672,15 @@
 
       // Tier 3 (Floating UI & Text Plate): flush at rest, subtle floating parallax on swipe
       vec2 u = p - uView * (0.075 * dynPop);
+      float uiExp = clamp(uUiExpand, 0.0, 1.0);
 
-      // Tier 4 (Bottom-Left Inherited Effect Mini Avatar):
+      // Tier 4 (Bottom-Left Inherited Effect Mini Avatar, synced with Zone 4 horizontal expand):
       vec2 avPivot = vec2(0.135, 0.068);
       float avScale = 1.0 + 0.255 * dynPop;
       vec2 avLift = vec2(0.0, 0.012 * dynPop);
       vec2 avShift = uView * (uDepth < 0.0 ? 0.03 * uDepth * surgeClamped : 0.130 * dynPop);
-      vec2 avUv = (p - avLift - avShift - avPivot) / avScale + avPivot;
+      vec2 avExpandedP = p - vec2(0.20 * uiExp, 0.0);
+      vec2 avUv = (avExpandedP - avLift - avShift - avPivot) / avScale + avPivot;
 
       // Sample Background (clipped inside rounded card)
       vec4 bg = texture2D(uBg, clamp(b, 0.002, 0.998));
@@ -1686,13 +1734,19 @@
       float baseAlpha = cardMask + (1.0 - cardMask) * ch.a;
       vec3 base = mix(bg.rgb * cardMask, ch.rgb, ch.a);
 
-      // Sample Floating UI Plate (with its own rounded mask & surge-driven 5-tap stereo drop shadow!)
-      vec4 uiTex = texture2D(uUi, clamp(u, 0.0, 1.0));
-      float um = uiTex.a * step(0.0, u.x) * step(u.x, 1.0) * step(0.0, u.y) * step(u.y, 1.0);
-      vec2 uiEdge = abs((u - 0.5) * vec2(1.0, uCardAspect)) - (vec2(0.5, uCardAspect * 0.5) - vec2(0.045));
-      float uiDist = length(max(uiEdge, 0.0)) + min(max(uiEdge.x, uiEdge.y), 0.0) - 0.045;
-      float uiMask = 1.0 - smoothstep(-uPixelW, uPixelW, uiDist);
-      um *= uiMask * fgMask;
+      // Sample Floating UI Plate across 4 non-overlapping expansion zones + quiet rest zone (1.6x overscan break-out)
+      vec2 u1 = u - vec2(-0.22 * uiExp, 0.01 * uiExp);
+      vec2 u2 = u - vec2( 0.22 * uiExp, 0.01 * uiExp);
+      vec2 u3 = u - vec2( 0.07 * uiExp, 0.05 * uiExp);
+      vec2 u4 = u - vec2( 0.20 * uiExp, 0.0);
+      float fade3 = 1.0 - smoothstep(0.05, 0.52, uiExp);
+
+      vec4 uiTex = sampleUiZone(u, inUiZoneRest(u), 1.0);
+      uiTex = overUi(uiTex, sampleUiZone(u3, inUiZone3(u3), fade3));
+      uiTex = overUi(uiTex, sampleUiZone(u1, inUiZone1(u1), 1.0));
+      uiTex = overUi(uiTex, sampleUiZone(u2, inUiZone2(u2), 1.0));
+      uiTex = overUi(uiTex, sampleUiZone(u4, inUiZone4(u4), 1.0));
+      float um = uiTex.a;
 
       // Crisp 5-tap floating drop-shadow of UI text & rings onto card & monster behind it (scales with uSurge)
       vec2 uiShUv = u + uView * (0.042 * dynPop + 0.008 * surgeClamped) + vec2(-0.008, 0.016) * dynPop;
@@ -1705,9 +1759,10 @@
       float uiSh = clamp(uiShSum, 0.0, 1.0) * baseAlpha * (0.58 * smoothstep(0.0, 0.92, surgeClamped) * (0.4 + 0.6 * popEase));
       base *= (1.0 - uiSh);
 
-      // Sample Bottom-Left Mini Avatar (if present; 1x1 transparent placeholder yields avm = 0)
+      // Sample Bottom-Left Mini Avatar (synced with Zone 4 right expansion; zero border clipping)
       vec4 avTex = texture2D(uAvatar, clamp(avUv, 0.0, 1.0));
-      float avm = avTex.a * step(0.0, avUv.x) * step(avUv.x, 1.0) * step(0.0, avUv.y) * step(avUv.y, 1.0) * fgMask;
+      float avInB = step(0.0, avUv.x) * step(avUv.x, 1.0) * step(0.0, avUv.y) * step(avUv.y, 1.0);
+      float avm = avTex.a * avInB * roundedCardMask(avUv);
 
       float baseWithUiAlpha = clamp(baseAlpha + (1.0 - baseAlpha) * um, 0.0, 1.0);
       float finalAlpha = clamp(baseWithUiAlpha + (1.0 - baseWithUiAlpha) * avm, 0.0, 1.0);
@@ -2022,8 +2077,9 @@
     const uTime    = gl.getUniformLocation(sceneProg, 'uTime');
     const uPass    = gl.getUniformLocation(sceneProg, 'uPass');
     const uBgMode  = gl.getUniformLocation(sceneProg, 'uBgMode');
-    const uSurge   = gl.getUniformLocation(sceneProg, 'uSurge');
-    const uSparkle = gl.getUniformLocation(sceneProg, 'uSparkle');
+    const uSurge    = gl.getUniformLocation(sceneProg, 'uSurge');
+    const uSparkle  = gl.getUniformLocation(sceneProg, 'uSparkle');
+    const uUiExpand = gl.getUniformLocation(sceneProg, 'uUiExpand');
 
     function syncSize(force = false, overrideCssW = 0) {
       const targetW = computeTargetWidth(overrideCssW);
@@ -2072,7 +2128,7 @@
         const entry = texCache.get(cardId);
         return entry ? entry.status : null;
       },
-      render(eyeX, eyeY, depth, glow, foil, finish, timeSec, surge, sparkle) {
+      render(eyeX, eyeY, depth, glow, foil, finish, timeSec, surge, sparkle, uiExpand = 0.0) {
         if (!activeSet) return;
         const { artTex, bgTex, uiTex, strTex, avatarTex, bgMode } = activeSet;
 
@@ -2091,6 +2147,7 @@
         gl.uniform1f(uBgMode, bgMode);
         gl.uniform1f(uSurge, surge);
         gl.uniform1f(uSparkle, sparkle);
+        gl.uniform1f(uUiExpand, uiExpand);
 
         // Pass 1: HDR contour emission
         gl.uniform1f(uPass, 1.0);
@@ -2452,10 +2509,29 @@
     revealPulse: 0,
     surge: 0,
     surgeVel: 0,
+    uiExpand: 0,
     hover: false,
     flipped: false,
     flipAng: 0
   };
+
+  let lastCalloutExpand = -1;
+  function syncSkillCalloutCard(cardId) {
+    if (window.DIGIMON_SKILL_CALLOUT && typeof window.DIGIMON_SKILL_CALLOUT.setCard === 'function') {
+      window.DIGIMON_SKILL_CALLOUT.setCard(cardId);
+    }
+  }
+  function syncSkillCalloutExpand(val, force = false) {
+    if (!force && Math.abs(val - lastCalloutExpand) <= 0.0005) return;
+    lastCalloutExpand = val;
+    if (window.DIGIMON_SKILL_CALLOUT && typeof window.DIGIMON_SKILL_CALLOUT.setExpand === 'function') {
+      window.DIGIMON_SKILL_CALLOUT.setExpand(val);
+    }
+  }
+  if (window.DIGIMON_SKILL_CALLOUT && typeof window.DIGIMON_SKILL_CALLOUT.mount === 'function') {
+    window.DIGIMON_SKILL_CALLOUT.mount(heroSlot);
+    syncSkillCalloutExpand(0, true);
+  }
 
   function syncHeroFallback() {
     if (activeIndex < 0) {
@@ -2663,12 +2739,14 @@
     hero.revealPulse = 0;
     hero.surge = 0;
     hero.surgeVel = 0;
+    hero.uiExpand = 0;
     hero.tx = 0;
     hero.ty = 0;
     hero.cx = 0;
     hero.cy = 0;
     hero.flipped = false;
     hero.flipAng = 0;
+    syncSkillCalloutExpand(0, true);
     updateFlipBtn();
   }
 
@@ -2829,6 +2907,7 @@
     if (sharedGl) {
       sharedGl.setActiveCard(card.id);
     }
+    syncSkillCalloutCard(card.id);
     syncHeroFallback();
 
     if (mode === 'reveal' || mode === 'swap') {
@@ -2914,11 +2993,13 @@
 
     hero.flipped = false;
     hero.flipAng = 0;
+    hero.uiExpand = 0;
     hero.tx = 0;
     hero.ty = 0;
     hero.cx = 0;
     hero.cy = 0;
     heroHolo3d.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    syncSkillCalloutExpand(0, true);
     updateFlipBtn();
 
     // O(1) pre-cached texture set swap before flight starts
@@ -2949,7 +3030,7 @@
     // and silently pre-render 1 warm frame of the target card onto hidden #gl-hero
     if (sharedGl) {
       sharedGl.syncSize(wasIdle, toRect.width > 20 ? toRect.width * 1.6 : 0);
-      sharedGl.render(0, 0, depthVal, glowVal, foilVal, activeFinish, performance.now() * 0.001, 0.28, sparkleVal);
+      sharedGl.render(0, 0, depthVal, glowVal, foilVal, activeFinish, performance.now() * 0.001, 0.28, sparkleVal, 0.0);
     }
 
     const shouldAnimate = !options.silent && canAnimateFlight() && toRect.width >= 20 && toRect.height >= 20;
@@ -3621,13 +3702,23 @@
     const targetFlip = hero.flipped ? 180 : 0;
     hero.flipAng += (targetFlip - hero.flipAng) * (1 - Math.exp(-dt * 6.5));
 
+    const targetUiExpand = (isPackOpen && activeIndex >= 0 && hero.hover && !hero.flipped && !isFlightActive) ? 1.0 : 0.0;
+    const uiExpandRate = targetUiExpand > hero.uiExpand ? 8.5 : 6.5;
+    hero.uiExpand += (targetUiExpand - hero.uiExpand) * (1 - Math.exp(-dt * uiExpandRate));
+    if (hero.uiExpand < 0.0005 && targetUiExpand === 0.0) {
+      hero.uiExpand = 0.0;
+    } else if (hero.uiExpand > 0.9995 && targetUiExpand === 1.0) {
+      hero.uiExpand = 1.0;
+    }
+    syncSkillCalloutExpand(hero.uiExpand);
+
     if (!isFlightActive) {
       const rx = -hero.cy * 22;
       const ry = hero.cx * 26 + hero.flipAng;
       heroHolo3d.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
 
       if (sharedGl && isPackOpen && activeIndex >= 0) {
-        sharedGl.render(hero.cx, hero.cy, depthVal, glowVal, foilVal, activeFinish, sec, hero.surge, sparkleVal);
+        sharedGl.render(hero.cx, hero.cy, depthVal, glowVal, foilVal, activeFinish, sec, hero.surge, sparkleVal, hero.uiExpand);
       }
     }
 
