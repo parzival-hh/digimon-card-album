@@ -4,10 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>数码宝贝卡册</title>
-<meta name="description" content="数码宝贝卡册 · BT-14 6 卡 2.5D 裸眼破框镭射补充包，支持真实铝箔撕包、五彩星芒与 8 种稀有度工艺。" />
-<meta property="og:title" content="数码宝贝卡册 · 2.5D 镭射抽卡" />
-<meta property="og:description" content="撕开 BT-14 金属箔补充包，体验 6 张初代伙伴 2.5D 裸眼破框五彩星芒闪卡！" />
-<meta property="og:image" content="assets/pack-cover.webp" />
+  <meta name="description" content="数码宝贝卡册 · BT-14 6 卡 2.5D 裸眼破框镭射补充包，支持真实铝箔撕包、五彩星芒与 8 种稀有度工艺。" />
+  <meta property="og:title" content="数码宝贝卡册 · 2.5D 镭射抽卡" />
+  <meta property="og:description" content="撕开 BT-14 金属箔补充包，体验 6 张初代伙伴 2.5D 裸眼破框五彩星芒闪卡！" />
+  <meta property="og:image" content="assets/pack-cover.webp" />
+
 <link rel="icon" type="image/png" href="assets/taichi-avatar.png?v=1" />
 <style>
   :root {
@@ -856,7 +857,7 @@
     filter: drop-shadow(0 30px 48px rgba(0, 0, 0, 0.86));
   }
 
-  /* Safe Hero Fallback Overlay (only shown if BOTH background.webp & monster.webp fail to load) */
+  /* Safe Hero Fallback Overlay (only shown if BOTH background.jpg & monster.png fail to load) */
   .hero-fallback {
     position: absolute;
     inset: 0;
@@ -1237,7 +1238,7 @@
     animation: none;
   }
 </style>
-<link rel="stylesheet" href="css/pack-realism.css?v=9" />
+<link rel="stylesheet" href="css/pack-realism.css?v=10" />
 </head>
 <body>
 
@@ -1954,9 +1955,11 @@
     const maxTexSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
     const maxCanvasW = Math.min(2048, Math.floor(maxTexSize / 1.5));
 
-    function computeTargetWidth() {
+    function computeTargetWidth(overrideCssW = 0) {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const cssW = canvas.clientWidth || (canvas.parentElement ? canvas.parentElement.clientWidth * 1.6 : 0);
+      const cssW = overrideCssW > 48
+        ? overrideCssW
+        : (canvas.clientWidth || (canvas.parentElement ? canvas.parentElement.clientWidth * 1.6 : 0));
       const rawW = cssW > 48 ? Math.round(cssW * dpr) : (window.innerWidth < 640 ? 768 : 1088);
       const snapped = Math.round(rawW / 16) * 16;
       return Math.max(768, Math.min(maxCanvasW, snapped));
@@ -2017,8 +2020,8 @@
     const uSurge   = gl.getUniformLocation(sceneProg, 'uSurge');
     const uSparkle = gl.getUniformLocation(sceneProg, 'uSparkle');
 
-    function syncSize(force = false) {
-      const targetW = computeTargetWidth();
+    function syncSize(force = false, overrideCssW = 0) {
+      const targetW = computeTargetWidth(overrideCssW);
       const targetH = Math.round(targetW * 1.5);
       if (targetW === canvas.width && targetH === canvas.height) {
         return false;
@@ -2687,14 +2690,29 @@
       fromRect = (midFlightRect && midFlightRect.width >= 20 && midFlightRect.height >= 20)
         ? midFlightRect
         : heroHolo3d.getBoundingClientRect();
-      toRect = getDeckCardRect(returningIdx);
     }
 
     cancelActiveFlight({ clearDrawn: !shouldAnimate, keepFlightActive: shouldAnimate });
     clearLandingRing();
 
     activeIndex = -1;
-    cardsStage.classList.remove('has-active');
+    if (shouldAnimate) {
+      // Measure settled idle deck card rect (handles both left-column->top and in-place deck layouts)
+      cardsStage.style.transition = 'none';
+      heroStage.style.transition = 'none';
+      cardStripWrap.style.transition = 'none';
+      cardsStage.classList.remove('has-active');
+      void cardStripWrap.offsetWidth;
+      toRect = getDeckCardRect(returningIdx);
+      cardsStage.classList.add('has-active');
+      void cardStripWrap.offsetWidth;
+      cardsStage.style.transition = '';
+      heroStage.style.transition = '';
+      cardStripWrap.style.transition = '';
+      cardsStage.classList.remove('has-active');
+    } else {
+      cardsStage.classList.remove('has-active');
+    }
     heroAura.classList.remove('visible');
     dock.classList.remove('visible');
     btnFlipCard.style.display = 'none';
@@ -2705,9 +2723,9 @@
       window.DIGIMON_SFX.playCardReturn();
     }
 
-    if (shouldAnimate && fromRect && fromRect.width >= 20 && fromRect.height >= 20) {
+    if (shouldAnimate && fromRect && toRect && fromRect.width >= 20 && fromRect.height >= 20) {
       setFlightActive(true);
-      // Hide hero stage instantly without slow fade while flying card glides back into top deck
+      // Hide hero stage instantly without slow fade while flying card glides back into deck
       heroSlot.style.transition = 'none';
       heroSlot.classList.remove('focused', 'revealing', 'switching', 'is-flying-in');
       void heroSlot.offsetWidth;
@@ -2727,9 +2745,16 @@
       const toCy = toRect.top + toRect.height * 0.5;
       const dx = toCx - fromCx;
       const dy = toCy - fromCy;
+      const isHorizontalReturn = Math.abs(dx) > Math.abs(dy);
       const endScale = Math.max(0.12, Math.min(0.95, toRect.height / fromRect.height));
       const midScale = (1 + endScale) * 0.48;
       const startTransform = 'translate3d(0px, 0px, 0px) scale(1) rotateY(0deg) rotateX(0deg)';
+      const midTransform = isHorizontalReturn
+        ? `translate3d(${(dx * 0.48).toFixed(2)}px, ${(dy * 0.44 - 26).toFixed(2)}px, 56px) scale(${midScale.toFixed(4)}) rotateY(-14deg) rotateX(-3deg)`
+        : `translate3d(${(dx * 0.46).toFixed(2)}px, ${(dy * 0.42 - 22).toFixed(2)}px, 40px) scale(${midScale.toFixed(4)}) rotateY(-12deg) rotateX(-4deg)`;
+      const endTransform = isHorizontalReturn
+        ? `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) scale(${endScale.toFixed(4)}) rotateY(-26deg) rotateX(4deg)`
+        : `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) scale(${endScale.toFixed(4)}) rotateY(-26deg) rotateX(6deg)`;
 
       const flightEl = prepareFlightCardEl(card, fromRect, startTransform, 1);
       activeFlightEl = flightEl;
@@ -2746,12 +2771,12 @@
           },
           {
             offset: 0.42,
-            transform: `translate3d(${(dx * 0.46).toFixed(2)}px, ${(dy * 0.42 - 22).toFixed(2)}px, 40px) scale(${midScale.toFixed(4)}) rotateY(-12deg) rotateX(-4deg)`,
+            transform: midTransform,
             opacity: 0.98
           },
           {
             offset: 1,
-            transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) scale(${endScale.toFixed(4)}) rotateY(-26deg) rotateX(6deg)`,
+            transform: endTransform,
             opacity: 0.92
           }
         ], {
@@ -2894,15 +2919,19 @@
     // O(1) pre-cached texture set swap before flight starts
     applyCardMetadata(activeIndex, null);
 
-    // Measure settled final target rect with 0px drift while preserving smooth top-tray tuck transition
+    // Measure settled final target rect with 0px drift while preserving smooth tray transition
     let toRect;
     if (wasIdle) {
+      cardsStage.style.transition = 'none';
+      heroStage.style.transition = 'none';
       cardStripWrap.style.transition = 'none';
       cardsStage.classList.add('has-active');
       void heroSlot.offsetWidth;
       toRect = heroHolo3d.getBoundingClientRect();
       cardsStage.classList.remove('has-active');
       void cardStripWrap.offsetWidth;
+      cardsStage.style.transition = '';
+      heroStage.style.transition = '';
       cardStripWrap.style.transition = '';
       cardsStage.classList.add('has-active');
     } else {
@@ -2911,10 +2940,10 @@
       toRect = heroHolo3d.getBoundingClientRect();
     }
 
-    // Sync canvas & HDR Bloom FBOs once before takeoff (no-op if within tolerance)
+    // Sync canvas & HDR Bloom FBOs to the settled enlarged (e.g. 76vh) hero rect before takeoff
     // and silently pre-render 1 warm frame of the target card onto hidden #gl-hero
     if (sharedGl) {
-      sharedGl.syncSize();
+      sharedGl.syncSize(wasIdle, toRect.width > 20 ? toRect.width * 1.6 : 0);
       sharedGl.render(0, 0, depthVal, glowVal, foilVal, activeFinish, performance.now() * 0.001, 0.28, sparkleVal);
     }
 
@@ -2928,7 +2957,7 @@
     // Pause WebGL rendering & background texture uploads only during mid-air flight
     setFlightActive(true);
 
-    // FLIP: position persistent flight card at final hero target rect, invert back to top deck card slot
+    // FLIP: position persistent flight card at final hero target rect, invert back to deck card slot
     if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.playCardDraw === 'function') {
       window.DIGIMON_SFX.playCardDraw();
     }
@@ -2939,10 +2968,18 @@
     const toCy = toRect.top + toRect.height * 0.5;
     const dx = fromCx - toCx;
     const dy = fromCy - toCy;
+    const isHorizontalDraw = Math.abs(dx) > Math.abs(dy);
     const startScale = Math.max(0.12, Math.min(0.95, fromRect.height / toRect.height));
     const pullLift = Math.min(42, Math.max(24, fromRect.top - 4));
     const pullScale = Math.min(0.54, Math.max(startScale * 1.24, startScale + 0.05));
     const startTransform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) scale(${startScale.toFixed(4)}) rotateY(-26deg) rotateX(6deg)`;
+    const pullTransform = isHorizontalDraw
+      ? `translate3d(${(dx * 0.82).toFixed(2)}px, ${(dy - 18).toFixed(2)}px, 64px) scale(${pullScale.toFixed(4)}) rotateY(-12deg) rotateX(-3deg)`
+      : `translate3d(${(dx * 0.86).toFixed(2)}px, ${(dy - pullLift).toFixed(2)}px, 60px) scale(${pullScale.toFixed(4)}) rotateY(-10deg) rotateX(-4deg)`;
+    const impactOvershootX = dx < 0 ? 4 : -4;
+    const impactTransform = isHorizontalDraw
+      ? `translate3d(${impactOvershootX}px, 2px, 34px) scale(1.02) rotateY(2deg) rotateX(1deg)`
+      : 'translate3d(0px, 4px, 32px) scale(1.02) rotateY(1.5deg) rotateX(2deg)';
 
     const flightEl = prepareFlightCardEl(card, toRect, startTransform, 0.96);
     activeFlightEl = flightEl;
@@ -2961,13 +2998,13 @@
         },
         {
           offset: 0.24,
-          transform: `translate3d(${(dx * 0.86).toFixed(2)}px, ${(dy - pullLift).toFixed(2)}px, 60px) scale(${pullScale.toFixed(4)}) rotateY(-10deg) rotateX(-4deg)`,
+          transform: pullTransform,
           opacity: 1,
           easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
         },
         {
           offset: 0.82,
-          transform: 'translate3d(0px, 4px, 32px) scale(1.02) rotateY(1.5deg) rotateX(2deg)',
+          transform: impactTransform,
           opacity: 1,
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
         },
