@@ -1960,9 +1960,8 @@ body.immersive .cards-stage.has-active .card-slot.focused {
 }
 
 /* ==========================================================================
-   PART 7: CLASSIC DIGIMON ADVENTURE EVOLUTION TUNNEL BACKGROUND
-   Electric Cobalt Space + Pulsing Evolution Core & Conic Rays + Cyan Matrix Grid
-   + 3-Layer Glowing Segmented Digivice Evolution Rings (z-index: 0, pointer-events: none)
+   PART 7: MINIMAL DARK-STUDIO DIGITAL STAGE BACKGROUND (SCHEME A)
+   Clean Dark Studio Gradient + #digitalBgCanvas (EVOLUTION Ribbon & DNA Helix) + Soft Vignette
    ========================================================================== */
 .digital-bg {
   position: fixed;
@@ -1971,391 +1970,58 @@ body.immersive .cards-stage.has-active .card-slot.focused {
   overflow: hidden;
   pointer-events: none;
   contain: strict;
-  background:
-    radial-gradient(
-      ellipse 78% 68% at 50% 48%,
-      rgba(14, 92, 184, 0.42) 0%,
-      rgba(8, 51, 110, 0.34) 32%,
-      rgba(4, 25, 66, 0.22) 62%,
-      transparent 86%
-    ),
-    radial-gradient(
-      circle at 50% 48%,
-      #08336e 0%,
-      #041942 46%,
-      #020818 100%
-    );
-}
-
-/* 7.1 Evolution Core Cyan-White Energy Halo + Soft Rotating Conic Light Beams */
-.digital-aurora {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  pointer-events: none;
-  transition: opacity 0.55s ease;
-}
-
-.digital-aurora::before,
-.digital-aurora::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-/* Core Halo: Pulsing cyan-white evolution energy softly tinted by active Digimon accent */
-.digital-aurora::before {
-  inset: -12%;
-  background:
-    radial-gradient(
-      circle at 50% 48%,
-      rgba(224, 242, 254, 0.22) 0%,
-      rgba(125, 211, 252, 0.19) 14%,
-      rgba(56, 189, 248, 0.14) 30%,
-      rgba(var(--card-accent-rgb, 56, 189, 248), 0.14) 48%,
-      rgba(8, 51, 110, 0.06) 68%,
-      transparent 82%
-    );
-  filter: blur(34px);
-  transition: background 0.85s ease;
-  animation: digitalEvoCorePulse 7.5s ease-in-out infinite alternate;
-}
-
-/* Conic Light Rays: Subtle rotating Digivice evolution beams radiating from center */
-.digital-aurora::after {
-  left: 50%;
-  top: 48%;
-  width: 150vmax;
-  height: 150vmax;
-  transform: translate(-50%, -50%) rotate(0deg);
-  background:
-    conic-gradient(
-      from 0deg at 50% 50%,
-      transparent 0deg,
-      rgba(125, 211, 252, 0.085) 14deg,
-      transparent 30deg,
-      transparent 52deg,
-      rgba(56, 189, 248, 0.075) 66deg,
-      transparent 82deg,
-      transparent 108deg,
-      rgba(var(--card-accent-rgb, 56, 189, 248), 0.085) 124deg,
-      transparent 142deg,
-      transparent 174deg,
-      rgba(186, 230, 253, 0.090) 190deg,
-      transparent 208deg,
-      transparent 238deg,
-      rgba(56, 189, 248, 0.075) 254deg,
-      transparent 272deg,
-      transparent 304deg,
-      rgba(var(--card-accent-rgb, 56, 189, 248), 0.070) 322deg,
-      transparent 344deg,
-      transparent 360deg
-    );
-  -webkit-mask-image: radial-gradient(
-    circle at 50% 50%,
-    rgba(0, 0, 0, 0.35) 0%,
-    rgba(0, 0, 0, 0.88) 26%,
-    rgba(0, 0, 0, 0.42) 56%,
-    transparent 78%
+  background: radial-gradient(
+    ellipse 85% 65% at 50% 36%,
+    #131828 0%,
+    #090c16 58%,
+    #04060c 100%
   );
-  mask-image: radial-gradient(
-    circle at 50% 50%,
-    rgba(0, 0, 0, 0.35) 0%,
-    rgba(0, 0, 0, 0.88) 26%,
-    rgba(0, 0, 0, 0.42) 56%,
-    transparent 78%
-  );
-  filter: blur(8px);
-  animation: digitalEvoRaysSpin 34s linear infinite;
 }
 
-@keyframes digitalEvoCorePulse {
-  0% {
-    opacity: 0.72;
-    transform: scale(0.95);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-  100% {
-    opacity: 0.82;
-    transform: scale(0.99);
-  }
-}
-
-@keyframes digitalEvoRaysSpin {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to   { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-/* 7.2 Soft Perspective Digital Matrix Net (Pure Electric Cyan, Seamless Tunnel Blend) */
-.digital-grid-floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 44vh;
-  min-height: 220px;
-  max-height: 420px;
-  z-index: 2;
-  perspective: 620px;
-  perspective-origin: 50% 0%;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0.72;
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.14) 26%,
-    rgba(0, 0, 0, 0.68) 62%,
-    rgba(0, 0, 0, 0.86) 86%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.14) 26%,
-    rgba(0, 0, 0, 0.68) 62%,
-    rgba(0, 0, 0, 0.86) 86%,
-    transparent 100%
-  );
-  transition: opacity 0.55s ease;
-}
-
-.digital-grid-floor::before {
-  content: "";
-  position: absolute;
-  left: -45%;
-  right: -45%;
-  top: -8%;
-  height: 230%;
-  transform-origin: 50% 0%;
-  transform: rotateX(68deg);
-  background-image:
-    linear-gradient(90deg, rgba(56, 189, 248, 0.16) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(56, 189, 248, 0.15) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(125, 211, 252, 0.10) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(125, 211, 252, 0.09) 1px, transparent 1px);
-  background-size: 52px 52px, 52px 52px, 156px 156px, 156px 156px;
-  background-position: center 0px;
-  will-change: background-position;
-  animation: digitalGridScroll 20s linear infinite;
-}
-
-/* Soft electric cyan horizon seam melting into the evolution tunnel above */
-.digital-grid-floor::after {
-  content: "";
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 20%;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(56, 189, 248, 0.18) 28%,
-    rgba(125, 211, 252, 0.30) 50%,
-    rgba(56, 189, 248, 0.18) 72%,
-    transparent 100%
-  );
-  filter: blur(3px);
-  opacity: 0.58;
-  pointer-events: none;
-}
-
-@keyframes digitalGridScroll {
-  from { background-position: center 0px; }
-  to   { background-position: center 156px; }
-}
-
-/* 7.3 Three-Layer Glowing Segmented Digivice Evolution Data Rings (44s / 28s / 18s) */
+/* Remove legacy cluttered CSS rings, conic rays & perspective grid — give 100% clean stage to digital-bg.js */
+.digital-aurora,
+.digital-grid-floor,
 .digital-crest-rings {
-  position: absolute;
-  left: 50%;
-  top: 48%;
-  width: min(82vmin, 780px);
-  height: min(82vmin, 780px);
-  transform: translate(-50%, -50%);
-  z-index: 3;
-  pointer-events: none;
-  transition: opacity 0.55s ease;
+  display: none;
 }
 
-.digital-crest-rings .crest-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  will-change: transform;
-}
-
-/* Outer Ring (44s CW): Electric cyan dashed orbit + luminous data nodes */
-.digital-crest-rings .ring-outer {
-  width: 100%;
-  height: 100%;
-  border: 1.5px dashed rgba(56, 189, 248, 0.24);
-  box-shadow:
-    0 0 24px rgba(56, 189, 248, 0.12),
-    inset 0 0 20px rgba(56, 189, 248, 0.06);
-  animation: digitalRingCW 44s linear infinite;
-}
-
-.digital-crest-rings .ring-outer::before,
-.digital-crest-rings .ring-outer::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(186, 230, 253, 0.85);
-  box-shadow:
-    0 0 12px rgba(56, 189, 248, 0.85),
-    0 0 22px rgba(125, 211, 252, 0.50);
-}
-
-.digital-crest-rings .ring-outer::before {
-  top: -3.5px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.digital-crest-rings .ring-outer::after {
-  bottom: -3.5px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-/* Middle Ring (28s CCW): Glowing cyan segmented Digivice dial ticks & bright arcs */
-.digital-crest-rings .ring-mid {
-  width: 74%;
-  height: 74%;
-  border: 1.5px solid rgba(56, 189, 248, 0.16);
-  border-top-color: rgba(125, 211, 252, 0.50);
-  border-bottom-color: rgba(56, 189, 248, 0.42);
-  border-left-color: rgba(var(--card-accent-rgb, 56, 189, 248), 0.24);
-  box-shadow:
-    0 0 22px rgba(56, 189, 248, 0.15),
-    inset 0 0 18px rgba(125, 211, 252, 0.08);
-  animation: digitalRingCCW 28s linear infinite;
-}
-
-.digital-crest-rings .ring-mid::before {
-  content: "";
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(125, 211, 252, 0.34) 0deg 3deg,
-    transparent 3deg 12deg,
-    rgba(56, 189, 248, 0.20) 12deg 13.5deg,
-    transparent 13.5deg 24deg
-  );
-  -webkit-mask-image: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 7px),
-    #000 calc(100% - 6px),
-    #000 100%
-  );
-  mask-image: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 7px),
-    #000 calc(100% - 6px),
-    #000 100%
-  );
-  pointer-events: none;
-}
-
-/* Inner Ring (18s CW): Crisp segmented evolution arc + fine inner tick ring */
-.digital-crest-rings .ring-inner {
-  width: 48%;
-  height: 48%;
-  border: 1.5px solid transparent;
-  border-top-color: rgba(186, 230, 253, 0.48);
-  border-right-color: rgba(56, 189, 248, 0.30);
-  border-bottom-color: rgba(125, 211, 252, 0.42);
-  border-left-color: rgba(var(--card-accent-rgb, 56, 189, 248), 0.22);
-  box-shadow:
-    0 0 18px rgba(56, 189, 248, 0.16),
-    inset 0 0 16px rgba(125, 211, 252, 0.10);
-  animation: digitalRingCW 18s linear infinite;
-}
-
-.digital-crest-rings .ring-inner::before {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border-radius: 50%;
-  border: 1px dashed rgba(125, 211, 252, 0.28);
-  pointer-events: none;
-}
-
-@keyframes digitalRingCW {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to   { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-@keyframes digitalRingCCW {
-  from { transform: translate(-50%, -50%) rotate(360deg); }
-  to   { transform: translate(-50%, -50%) rotate(0deg); }
-}
-
-/* 7.4 Fullscreen Evolution Space-Time Tunnel Canvas */
+/* Fullscreen minimal EVOLUTION ribbon & DNA double-helix canvas */
 #digitalBgCanvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  z-index: 4;
+  z-index: 2;
   pointer-events: none;
+  transition: opacity 0.48s ease;
 }
 
-/* 7.5 Balanced Edge Vignette Preserving Crisp Contrast for Side Panels & Center Hero */
+/* Ultra-soft edge vignette preserving high contrast for side panels & center 2.5D hero card */
 .digital-vignette {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 3;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 70% 68% at 50% 48%,
-    transparent 38%,
-    rgba(2, 10, 28, 0.44) 74%,
-    rgba(1, 5, 16, 0.78) 100%
+    ellipse 74% 70% at 50% 48%,
+    transparent 44%,
+    rgba(4, 6, 12, 0.34) 78%,
+    rgba(2, 4, 9, 0.66) 100%
   );
+  transition: opacity 0.48s ease;
 }
 
-/* 7.6 Immersive Mode Dimming & 60fps Card-Flight Animation Pause */
-body.immersive .digital-aurora {
-  opacity: 0.76;
+/* Immersive mode & 60fps card-flight preservation */
+body.immersive #digitalBgCanvas {
+  opacity: 0.84;
 }
 
-body.immersive .digital-grid-floor {
-  opacity: 0.28;
+body.immersive .digital-vignette {
+  opacity: 0.92;
 }
 
-body.immersive .digital-crest-rings {
-  opacity: 0.42;
-}
-
-body.is-card-flying .digital-aurora::before,
-body.is-card-flying .digital-aurora::after,
-body.is-card-flying .digital-grid-floor::before,
-body.is-card-flying .digital-crest-rings .crest-ring {
+body.is-card-flying .digital-bg,
+body.is-card-flying .digital-bg * {
   animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .digital-aurora::before,
-  .digital-aurora::after,
-  .digital-grid-floor::before,
-  .digital-crest-rings .crest-ring {
-    animation: none;
-  }
 }

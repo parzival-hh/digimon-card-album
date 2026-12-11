@@ -1,10 +1,12 @@
 /**
- * Digimon Holo Card — Classic Digimon Adventure (1999) Evolution Vortex Tunnel Canvas
- * Ultra-lightweight Canvas 2D renderer featuring:
- *   1. Expanding perspective vortex data rings (segmented arcs, digital ticks, dashed tracks)
- *   2. Radial rushing 0/1 binary matrix streams (perspective scaling, center clarity fade)
- *   3. Rotating evolution god-rays (cyan-white gently blended with --card-accent-rgb)
- *   4. Flying wireframe digital data cubes streaking down the tunnel
+ * Digimon Holo Card — Minimalist Curved "EVOLUTION" Ring Stage Background (Scene-3 Style)
+ * Clean, restrained, cinema-grade Canvas 2D backdrop with 85%+ calm negative space:
+ *   1. Mid-rear 3D concave curved wraparound band (28%~56% height):
+ *      - Upper & lower teal pixel-matrix equalizer bands (#2dd4bf / #38d9c8)
+ *      - Spaced uppercase "EVOLUTION" scrolling along the curved perspective wall (#3b82f6 / #60a5fa)
+ *      - Retro 5x5 pixel digital rune band counter-scrolling below (#2563eb / #3b82f6)
+ *   2. Lower subtle blue DNA double-helix ribbon with pixel base-pair rungs (72%~82% height)
+ *   3. Soft cyan-teal floor glow & delicate horizontal light wisps beneath the card (50%, 84%)
  *
  * Exposes: window.DIGIMON_DIGITAL_BG = { version, init, destroy, isRunning }
  * Auto-initializes when #digitalBgCanvas is present in the DOM.
@@ -12,27 +14,99 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2.0.0';
+  var VERSION = '3.0.0';
   var DEFAULT_CANVAS_ID = 'digitalBgCanvas';
-  var DEFAULT_ACCENT = [56, 189, 248];
-
-  // Classic Digimon Adventure evolution palette (#0ea5e9 / #38bdf8 / #7dd3fc)
-  var EVOLVE_DEEP = [14, 165, 233];
-  var EVOLVE_MID = [56, 189, 248];
-  var EVOLVE_ICE = [125, 211, 252];
-  var EVOLVE_WHITE = [228, 248, 255];
-
   var MAX_DPR = 1.25;
-  var FRAME_INTERVAL_MS = 33; // ~30fps throttle for near-zero CPU/GPU overhead
-  var CSS_POLL_INTERVAL_MS = 240;
-
-  var RING_COUNT = 12;
-  var STREAM_COUNT = 28;
-  var CHARS_PER_STREAM = 6;
-  var GOD_RAY_COUNT = 12;
-  var BIT_COUNT = 22;
+  var FRAME_INTERVAL_MS = 33; // ~30fps throttle for ultra-low CPU/GPU usage
 
   var TWO_PI = Math.PI * 2;
+  var EVOLUTION_WORD = 'EVOLUTION   ';
+
+  // Retro 5x5 Digicode-inspired geometric pixel glyphs (10 distinct motifs)
+  var RUNE_GLYPHS = [
+    [
+      '01110',
+      '10001',
+      '11111',
+      '10001',
+      '10001'
+    ],
+    [
+      '11111',
+      '00100',
+      '01110',
+      '10101',
+      '10001'
+    ],
+    [
+      '11111',
+      '10000',
+      '11110',
+      '00001',
+      '11111'
+    ],
+    [
+      '01110',
+      '10001',
+      '10101',
+      '10001',
+      '01110'
+    ],
+    [
+      '10001',
+      '11011',
+      '10101',
+      '10001',
+      '10001'
+    ],
+    [
+      '11110',
+      '10001',
+      '11110',
+      '10010',
+      '10001'
+    ],
+    [
+      '00100',
+      '01110',
+      '10101',
+      '00100',
+      '01110'
+    ],
+    [
+      '10001',
+      '10001',
+      '11111',
+      '00100',
+      '11111'
+    ],
+    [
+      '11111',
+      '10001',
+      '10001',
+      '11111',
+      '10001'
+    ],
+    [
+      '01110',
+      '10000',
+      '10111',
+      '10001',
+      '01110'
+    ]
+  ];
+
+  // Delicate horizontal floor light wisps under the card
+  var FLOOR_WISPS = [
+    { angle: -0.06, len: 1.00, thick: 2.2, alpha: 0.13, phase: 0.0 },
+    { angle: 0.04, len: 0.94, thick: 2.0, alpha: 0.12, phase: 1.3 },
+    { angle: -0.14, len: 0.78, thick: 1.6, alpha: 0.09, phase: 2.4 },
+    { angle: 0.12, len: 0.82, thick: 1.6, alpha: 0.09, phase: 3.7 },
+    { angle: -0.22, len: 0.58, thick: 1.3, alpha: 0.07, phase: 4.8 },
+    { angle: 0.21, len: 0.62, thick: 1.3, alpha: 0.07, phase: 5.5 },
+    { angle: 0.00, len: 0.70, thick: 2.8, alpha: 0.11, phase: 0.8 }
+  ];
+
   var activeController = null;
 
   function clamp(val, min, max) {
@@ -44,135 +118,28 @@
     return t * t * (3 - 2 * t);
   }
 
-  function mixChannel(a, b, t) {
-    return Math.round(a + (b - a) * t);
+  // Deterministic 2D bit hash for clean, non-flickering scrolling pixel equalizer matrices
+  function matrixBit(col, row, seed) {
+    var n = (col * 374761393 + row * 668265263 + seed * 1442695041) | 0;
+    n = (n ^ (n >> 13)) * 1274126177;
+    n = n ^ (n >> 16);
+    return ((n >>> 0) % 100) / 100;
   }
 
-  function randRange(min, max) {
-    return min + Math.random() * (max - min);
+  // Horizontal edge fade so curved bands dissolve smoothly at left & right borders
+  function horizontalFade(u) {
+    return 1.0 - smoothstep(0.72, 1.0, Math.abs(u));
   }
 
-  function parseRgbString(raw) {
-    if (typeof raw !== 'string') return null;
-    var trimmed = raw.trim();
-    if (!trimmed) return null;
-    var nums = trimmed.match(/\d+(?:\.\d+)?/g);
-    if (!nums || nums.length < 3) return null;
-    var r = parseFloat(nums[0]);
-    var g = parseFloat(nums[1]);
-    var b = parseFloat(nums[2]);
-    if (!isFinite(r) || !isFinite(g) || !isFinite(b)) return null;
-    return [clamp(r, 0, 255), clamp(g, 0, 255), clamp(b, 0, 255)];
+  // Concave cylindrical inner-wall curve: lowest at center (u=0), gently curving up at edges (|u|=1)
+  function wallOffsetY(u, curveAmp) {
+    return -curveAmp * u * u;
   }
 
-  function readAccentRgb(doc, win) {
-    if (!doc || !doc.documentElement) return DEFAULT_ACCENT;
-    var root = doc.documentElement;
-    var inlineVal = root.style && typeof root.style.getPropertyValue === 'function'
-      ? root.style.getPropertyValue('--card-accent-rgb')
-      : '';
-    var parsed = parseRgbString(inlineVal);
-    if (parsed) return parsed;
-
-    if (win && typeof win.getComputedStyle === 'function') {
-      try {
-        var computedVal = win.getComputedStyle(root).getPropertyValue('--card-accent-rgb');
-        parsed = parseRgbString(computedVal);
-        if (parsed) return parsed;
-      } catch (_err) {
-        // Fallback silently in restricted or headless environments
-      }
-    }
-    return DEFAULT_ACCENT;
-  }
-
-  // Deterministic bit generator so characters stream cleanly with occasional flips
-  function binaryGlyph(streamIdx, slotIdx, flipEpoch) {
-    var h = (streamIdx * 73 + slotIdx * 31 + flipEpoch * 17) & 255;
-    return ((h ^ (h >> 3)) & 1) === 1 ? '1' : '0';
-  }
-
-  function buildRings() {
-    var rings = [];
-    for (var i = 0; i < RING_COUNT; i++) {
-      var segCount = 3 + (i % 2);
-      var segs = [];
-      for (var s = 0; s < segCount; s++) {
-        var baseA = (s / segCount) * TWO_PI + randRange(-0.18, 0.18);
-        segs.push({
-          start: baseA,
-          span: randRange(0.28, 0.62)
-        });
-      }
-      rings.push({
-        phase: i / RING_COUNT,
-        rotOffset: randRange(0, TWO_PI),
-        rotSpeed: (i % 2 === 0 ? 1 : -1) * randRange(0.14, 0.34),
-        dashRotSpeed: (i % 2 === 0 ? -1 : 1) * randRange(0.10, 0.24),
-        tickCount: i % 3 === 0 ? 16 : 12,
-        hasTicks: i % 2 === 0,
-        hasDashed: i % 3 !== 2,
-        segments: segs,
-        tintIdx: i % 3
-      });
-    }
-    return rings;
-  }
-
-  function buildStreams() {
-    var streams = [];
-    for (var i = 0; i < STREAM_COUNT; i++) {
-      var baseAngle = (i / STREAM_COUNT) * TWO_PI + randRange(-0.045, 0.045);
-      streams.push({
-        angle: baseAngle,
-        cos: Math.cos(baseAngle),
-        sin: Math.sin(baseAngle),
-        speed: randRange(0.20, 0.34),
-        phaseOffset: Math.random(),
-        alphaBoost: randRange(0.75, 1.15),
-        flipRate: randRange(1.4, 3.0),
-        brightTip: i % 3 === 0
-      });
-    }
-    return streams;
-  }
-
-  function buildGodRays() {
-    var rays = [];
-    for (var i = 0; i < GOD_RAY_COUNT; i++) {
-      var isSecondary = i % 2 === 1;
-      rays.push({
-        angle: (i / GOD_RAY_COUNT) * TWO_PI + randRange(-0.08, 0.08),
-        spread: isSecondary ? randRange(0.045, 0.075) : randRange(0.075, 0.115),
-        rotSpeed: isSecondary ? -randRange(0.05, 0.11) : randRange(0.08, 0.16),
-        pulseFreq: randRange(0.45, 1.05),
-        pulsePhase: randRange(0, TWO_PI),
-        baseAlpha: isSecondary ? randRange(0.030, 0.055) : randRange(0.045, 0.080),
-        accentMix: isSecondary ? 0.34 : 0.18
-      });
-    }
-    return rays;
-  }
-
-  function buildDataBits() {
-    var bits = [];
-    for (var i = 0; i < BIT_COUNT; i++) {
-      var angle = (i / BIT_COUNT) * TWO_PI + randRange(-0.22, 0.22);
-      bits.push({
-        angle: angle,
-        cos: Math.cos(angle),
-        sin: Math.sin(angle),
-        z: Math.random(),
-        speed: randRange(0.18, 0.34),
-        baseSize: randRange(8.5, 15.5),
-        rotation: randRange(0, TWO_PI),
-        rotSpeed: randRange(-1.4, 1.4),
-        hollow: i % 3 !== 0,
-        innerBox: i % 2 === 0,
-        accentTint: i % 4 === 0
-      });
-    }
-    return bits;
+  function wallSlopeAngle(u, curveAmp, halfWidth) {
+    if (halfWidth <= 0) return 0;
+    // dy/dx = (-2 * curveAmp * u) / halfWidth
+    return Math.atan((-2 * curveAmp * u) / halfWidth);
   }
 
   function createController(canvas) {
@@ -189,18 +156,8 @@
     var resizeTimer = null;
     var running = false;
 
-    var initialRgb = readAccentRgb(doc, win);
-    var curRgb = [initialRgb[0], initialRgb[1], initialRgb[2]];
-    var targetRgb = [initialRgb[0], initialRgb[1], initialRgb[2]];
-    var lastCssPoll = 0;
     var lastFrameTime = 0;
-    // Start at a visually balanced phase so even a 1-frame static render looks iconic
-    var elapsedSec = 4.2;
-
-    var rings = buildRings();
-    var streams = buildStreams();
-    var godRays = buildGodRays();
-    var dataBits = buildDataBits();
+    var elapsedSec = 6.0; // Balanced starting scroll phase for instant iconic framing
 
     var motionQuery = (win && typeof win.matchMedia === 'function')
       ? win.matchMedia('(prefers-reduced-motion: reduce)')
@@ -267,303 +224,349 @@
       }
     }
 
-    function updateAccent(now, dt) {
-      if (now - lastCssPoll >= CSS_POLL_INTERVAL_MS || lastCssPoll === 0) {
-        var latest = readAccentRgb(doc, win);
-        targetRgb[0] = latest[0];
-        targetRgb[1] = latest[1];
-        targetRgb[2] = latest[2];
-        lastCssPoll = now;
-      }
+    // ------------------------------------------------------------------
+    // Element 1a / 1c: Teal Pixel-Matrix Equalizer Strip along curved wall
+    // ------------------------------------------------------------------
+    function drawPixelMatrixBand(baseY, curveAmp, rows, scrollCols, seed, baseAlpha) {
+      var halfW = width * 0.5;
+      var colStep = clamp(Math.round(width / 118), 9, 15);
+      var rowStep = clamp(height * 0.0085, 5, 8);
+      var dotW = Math.max(4, Math.round(colStep * 0.56));
+      var dotH = Math.max(2.2, rowStep * 0.48);
 
-      if (dt > 0) {
-        var blend = 1 - Math.exp(-dt * 3.0);
-        curRgb[0] += (targetRgb[0] - curRgb[0]) * blend;
-        curRgb[1] += (targetRgb[1] - curRgb[1]) * blend;
-        curRgb[2] += (targetRgb[2] - curRgb[2]) * blend;
-      } else {
-        curRgb[0] = targetRgb[0];
-        curRgb[1] = targetRgb[1];
-        curRgb[2] = targetRgb[2];
-      }
-    }
+      var totalCols = Math.ceil(width / colStep) + 4;
+      var wholeShift = Math.floor(scrollCols);
+      var fracPx = (scrollCols - wholeShift) * colStep;
 
-    function stepSimulation(dt) {
-      if (dt <= 0) return;
-      elapsedSec += dt;
-      for (var i = 0; i < dataBits.length; i++) {
-        var b = dataBits[i];
-        b.z += b.speed * dt;
-        b.rotation += b.rotSpeed * dt;
-        if (b.z >= 1.0) {
-          b.z -= 1.0;
-          b.angle = (b.angle + randRange(0.35, 1.15)) % TWO_PI;
-          b.cos = Math.cos(b.angle);
-          b.sin = Math.sin(b.angle);
+      for (var c = -2; c < totalCols; c++) {
+        var x = c * colStep - fracPx;
+        var u = (x - halfW) / halfW;
+        if (Math.abs(u) > 1.03) continue;
+
+        var fade = horizontalFade(u);
+        if (fade <= 0.015) continue;
+
+        var worldCol = c + wholeShift;
+        // Group columns into rhythmic digital data blocks with clean breathing gaps
+        var blockMask = matrixBit(Math.floor(worldCol / 4), 0, seed + 7);
+        if (blockMask < 0.18) continue;
+
+        var yCurve = baseY + wallOffsetY(u, curveAmp);
+        var perspScale = 0.88 + 0.22 * (u * u); // subtle inner-cylinder wall stretch near sides
+        var wDraw = dotW * perspScale;
+
+        for (var r = 0; r < rows; r++) {
+          var v = matrixBit(worldCol, r, seed);
+          if (v < 0.34) continue;
+
+          var rowY = yCurve + (r - (rows - 1) * 0.5) * rowStep;
+          var bright = v > 0.78;
+          var alpha = baseAlpha * fade * (bright ? 1.0 : 0.62);
+          ctx.fillStyle = bright
+            ? 'rgba(56, 217, 200, ' + alpha.toFixed(4) + ')'
+            : 'rgba(45, 212, 191, ' + alpha.toFixed(4) + ')';
+          ctx.fillRect(x - wDraw * 0.5, rowY - dotH * 0.5, wDraw, dotH);
         }
       }
     }
 
-    function renderFrame(dt) {
-      stepSimulation(dt);
-      ctx.clearRect(0, 0, width, height);
+    // ------------------------------------------------------------------
+    // Element 1b: Curved Spaced Uppercase "EVOLUTION" Banner
+    // ------------------------------------------------------------------
+    function drawEvolutionTextBand(baseY, curveAmp, scrollPx) {
+      var halfW = width * 0.5;
+      var fontSize = clamp(Math.round(height * 0.044), 22, 42);
+      var charStep = Math.round(fontSize * 0.96);
+      var wordLen = EVOLUTION_WORD.length;
+      var cyclePx = wordLen * charStep;
 
-      var cx = width * 0.5;
-      var cy = height * 0.5;
-      var maxR = Math.sqrt(cx * cx + cy * cy) * 1.06;
-      var minDim = Math.min(width, height);
-      var cardGuardInner = minDim * 0.14;
-      var cardGuardOuter = minDim * 0.34;
+      var offset = ((scrollPx % cyclePx) + cyclePx) % cyclePx;
+      var firstIdx = -Math.ceil(offset / charStep) - 2;
+      var lastIdx = Math.ceil((width + cyclePx) / charStep);
 
-      var accR = curRgb[0];
-      var accG = curRgb[1];
-      var accB = curRgb[2];
-
-      // Subtle card-accent tinted cyan for rays & core glow
-      var rayR = mixChannel(EVOLVE_ICE[0], accR, 0.24);
-      var rayG = mixChannel(EVOLVE_ICE[1], accG, 0.24);
-      var rayB = mixChannel(EVOLVE_ICE[2], accB, 0.24);
-
-      var softAccR = mixChannel(EVOLVE_MID[0], accR, 0.30);
-      var softAccG = mixChannel(EVOLVE_MID[1], accG, 0.30);
-      var softAccB = mixChannel(EVOLVE_MID[2], accB, 0.30);
-
-      // ------------------------------------------------------------------
-      // Layer 0: Evolution Core Atmospheric Depth Glow (soft behind hero card)
-      // ------------------------------------------------------------------
-      if (typeof ctx.createRadialGradient === 'function') {
-        var coreR = maxR * 0.68;
-        var coreGrad = ctx.createRadialGradient(cx, cy, minDim * 0.04, cx, cy, coreR);
-        coreGrad.addColorStop(0.0, 'rgba(' + softAccR + ',' + softAccG + ',' + softAccB + ',0.13)');
-        coreGrad.addColorStop(0.28, 'rgba(' + EVOLVE_DEEP[0] + ',' + EVOLVE_DEEP[1] + ',' + EVOLVE_DEEP[2] + ',0.09)');
-        coreGrad.addColorStop(0.62, 'rgba(' + EVOLVE_DEEP[0] + ',' + EVOLVE_DEEP[1] + ',' + EVOLVE_DEEP[2] + ',0.03)');
-        coreGrad.addColorStop(1.0, 'rgba(14,165,233,0)');
-        ctx.fillStyle = coreGrad;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      // ------------------------------------------------------------------
-      // Layer 1: Rotating Evolution God-Rays (12 soft conical beams)
-      // ------------------------------------------------------------------
-      var i, rObj;
-      for (i = 0; i < godRays.length; i++) {
-        var ray = godRays[i];
-        var angle = ray.angle + elapsedSec * ray.rotSpeed;
-        var pulse = 0.72 + 0.28 * Math.sin(elapsedSec * ray.pulseFreq + ray.pulsePhase);
-        var beamAlpha = ray.baseAlpha * pulse;
-        var halfSpread = ray.spread * 0.5;
-        var a1 = angle - halfSpread;
-        var a2 = angle + halfSpread;
-        var beamLen = maxR * 1.02;
-
-        var bR = mixChannel(EVOLVE_WHITE[0], accR, ray.accentMix);
-        var bG = mixChannel(EVOLVE_WHITE[1], accG, ray.accentMix);
-        var bB = mixChannel(EVOLVE_WHITE[2], accB, ray.accentMix);
-
-        if (typeof ctx.createLinearGradient === 'function') {
-          var gx = cx + Math.cos(angle) * beamLen;
-          var gy = cy + Math.sin(angle) * beamLen;
-          var beamGrad = ctx.createLinearGradient(cx, cy, gx, gy);
-          // Soft near center so central 2.5D card remains crisp & readable
-          beamGrad.addColorStop(0.0, 'rgba(' + bR + ',' + bG + ',' + bB + ',' + (beamAlpha * 0.28).toFixed(4) + ')');
-          beamGrad.addColorStop(0.24, 'rgba(' + bR + ',' + bG + ',' + bB + ',' + beamAlpha.toFixed(4) + ')');
-          beamGrad.addColorStop(0.65, 'rgba(' + rayR + ',' + rayG + ',' + rayB + ',' + (beamAlpha * 0.48).toFixed(4) + ')');
-          beamGrad.addColorStop(1.0, 'rgba(' + EVOLVE_DEEP[0] + ',' + EVOLVE_DEEP[1] + ',' + EVOLVE_DEEP[2] + ',0)');
-          ctx.fillStyle = beamGrad;
-        } else {
-          ctx.fillStyle = 'rgba(' + bR + ',' + bG + ',' + bB + ',' + (beamAlpha * 0.6).toFixed(4) + ')';
-        }
-
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a1) * beamLen, cy + Math.sin(a1) * beamLen);
-        ctx.lineTo(cx + Math.cos(a2) * beamLen, cy + Math.sin(a2) * beamLen);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // ------------------------------------------------------------------
-      // Layer 2: Expanding Perspective Evolution Vortex Data Rings (12 rings)
-      // ------------------------------------------------------------------
-      var ringSpeed = 0.125;
-      var hasLineDash = typeof ctx.setLineDash === 'function';
-
-      for (i = 0; i < rings.length; i++) {
-        rObj = rings[i];
-        var z = (rObj.phase + elapsedSec * ringSpeed) % 1.0;
-        var radius = maxR * Math.pow(z, 2.35);
-        if (radius < 12) continue;
-
-        // Soft fade at center behind card & gentle exit at outer screen boundary
-        var centerMask = 0.28 + 0.72 * smoothstep(cardGuardInner, cardGuardOuter, radius);
-        var enterFade = smoothstep(0.04, 0.22, z);
-        var exitFade = 1.0 - smoothstep(0.84, 1.0, z);
-        var ringAlpha = enterFade * exitFade * centerMask;
-        if (ringAlpha <= 0.008) continue;
-
-        var ringColor = rObj.tintIdx === 0 ? EVOLVE_DEEP : (rObj.tintIdx === 1 ? EVOLVE_MID : EVOLVE_ICE);
-        var rr = ringColor[0];
-        var rg = ringColor[1];
-        var rb = ringColor[2];
-        var lw = 0.8 + z * 1.9;
-
-        // 2a. Zero-shadowBlur soft glow underlay ring
-        ctx.strokeStyle = 'rgba(' + rr + ',' + rg + ',' + rb + ',' + (ringAlpha * 0.11).toFixed(4) + ')';
-        ctx.lineWidth = lw * 3.4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, TWO_PI);
-        ctx.stroke();
-
-        // 2b. Crisp primary concentric data ring
-        ctx.strokeStyle = 'rgba(' + rr + ',' + rg + ',' + rb + ',' + (ringAlpha * 0.28).toFixed(4) + ')';
-        ctx.lineWidth = lw;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, TWO_PI);
-        ctx.stroke();
-
-        // 2c. Secondary glowing dashed track orbiting slightly outside the main ring
-        if (rObj.hasDashed && hasLineDash) {
-          var dashR = radius * 1.045;
-          var dashLen = Math.max(3, radius * 0.045);
-          var gapLen = Math.max(5, radius * 0.075);
-          var dashRot = rObj.rotOffset + elapsedSec * rObj.dashRotSpeed;
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(dashRot);
-          ctx.setLineDash([dashLen, gapLen]);
-          ctx.strokeStyle = 'rgba(' + EVOLVE_ICE[0] + ',' + EVOLVE_ICE[1] + ',' + EVOLVE_ICE[2] + ',' + (ringAlpha * 0.20).toFixed(4) + ')';
-          ctx.lineWidth = Math.max(0.7, lw * 0.65);
-          ctx.beginPath();
-          ctx.arc(0, 0, dashR, 0, TWO_PI);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.restore();
-        }
-
-        // 2d. Classic rotating segmented highlight arcs
-        var arcRot = rObj.rotOffset + elapsedSec * rObj.rotSpeed;
-        ctx.strokeStyle = 'rgba(' + EVOLVE_WHITE[0] + ',' + EVOLVE_WHITE[1] + ',' + EVOLVE_WHITE[2] + ',' + (ringAlpha * 0.42).toFixed(4) + ')';
-        ctx.lineWidth = lw * 1.45;
-        for (var s = 0; s < rObj.segments.length; s++) {
-          var seg = rObj.segments[s];
-          ctx.beginPath();
-          ctx.arc(cx, cy, radius, arcRot + seg.start, arcRot + seg.start + seg.span);
-          ctx.stroke();
-        }
-
-        // 2e. Digital calibration tick blocks around the ring perimeter
-        if (rObj.hasTicks && radius > 34) {
-          var tickCount = rObj.tickCount;
-          var tickInner = radius - (2.0 + z * 5.0);
-          var tickOuter = radius + (2.5 + z * 6.5);
-          ctx.strokeStyle = 'rgba(' + EVOLVE_ICE[0] + ',' + EVOLVE_ICE[1] + ',' + EVOLVE_ICE[2] + ',' + (ringAlpha * 0.34).toFixed(4) + ')';
-          ctx.lineWidth = 0.8 + z * 1.2;
-          ctx.beginPath();
-          for (var tk = 0; tk < tickCount; tk++) {
-            var ta = arcRot + (tk / tickCount) * TWO_PI;
-            var tc = Math.cos(ta);
-            var ts = Math.sin(ta);
-            ctx.moveTo(cx + tc * tickInner, cy + ts * tickInner);
-            ctx.lineTo(cx + tc * tickOuter, cy + ts * tickOuter);
-          }
-          ctx.stroke();
-        }
-      }
-
-      // ------------------------------------------------------------------
-      // Layer 3: Radial Rushing 0/1 Binary Matrix Streams (28 perspective rays)
-      // ------------------------------------------------------------------
+      ctx.font = '600 ' + fontSize + 'px "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      var lastFontSize = -1;
 
-      for (i = 0; i < streams.length; i++) {
-        var st = streams[i];
-        var flipEpoch = Math.floor(elapsedSec * st.flipRate);
+      for (var i = firstIdx; i <= lastIdx; i++) {
+        var x = i * charStep - offset;
+        if (x < -charStep || x > width + charStep) continue;
 
-        for (var c = 0; c < CHARS_PER_STREAM; c++) {
-          var u = (st.phaseOffset + c / CHARS_PER_STREAM + elapsedSec * st.speed) % 1.0;
-          var dist = maxR * Math.pow(u, 2.15);
-          if (dist < minDim * 0.08) continue;
+        var u = (x - halfW) / halfW;
+        var fade = horizontalFade(u);
+        if (fade <= 0.015) continue;
 
-          // Keep central hero card zone gentle, bloom brightly in mid-ring, fade gracefully at edges
-          var innerSoft = smoothstep(cardGuardInner * 0.75, cardGuardOuter * 1.05, dist);
-          var outerFade = 1.0 - smoothstep(0.76, 1.0, u);
-          var charAlpha = (0.06 + 0.30 * innerSoft) * outerFade * st.alphaBoost;
-          if (charAlpha <= 0.012) continue;
+        var charIdx = ((i % wordLen) + wordLen) % wordLen;
+        var ch = EVOLUTION_WORD.charAt(charIdx);
+        if (ch === ' ') continue;
 
-          var fontSize = Math.round(8 + u * 13);
-          if (fontSize !== lastFontSize) {
-            ctx.font = '600 ' + fontSize + 'px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
-            lastFontSize = fontSize;
-          }
-
-          var px = cx + st.cos * dist;
-          var py = cy + st.sin * dist;
-          var ch = binaryGlyph(i, c, flipEpoch);
-
-          // Leading glyphs glow crisp ice-white; trailing glyphs glow classic Digimon cyan
-          var isLead = st.brightTip && (c === 0 || c === 3);
-          var cr = isLead ? EVOLVE_WHITE[0] : EVOLVE_ICE[0];
-          var cg = isLead ? EVOLVE_WHITE[1] : EVOLVE_ICE[1];
-          var cb = isLead ? EVOLVE_WHITE[2] : EVOLVE_ICE[2];
-
-          ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + clamp(charAlpha, 0, 0.44).toFixed(4) + ')';
-          ctx.fillText(ch, px, py);
-        }
-      }
-
-      // ------------------------------------------------------------------
-      // Layer 4: Wireframe Digital Data Cubes Streaking Outward (22 bits)
-      // ------------------------------------------------------------------
-      for (i = 0; i < dataBits.length; i++) {
-        var bit = dataBits[i];
-        var bz = bit.z;
-        var bDist = maxR * Math.pow(bz, 2.20);
-        if (bDist < minDim * 0.10) continue;
-
-        var bCenterFade = 0.25 + 0.75 * smoothstep(cardGuardInner, cardGuardOuter, bDist);
-        var bEnter = smoothstep(0.05, 0.20, bz);
-        var bExit = 1.0 - smoothstep(0.84, 1.0, bz);
-        var bAlpha = bEnter * bExit * bCenterFade;
-        if (bAlpha <= 0.015) continue;
-
-        var size = 2.6 + bit.baseSize * Math.pow(bz, 1.35);
-        var half = size * 0.5;
-        var bx = cx + bit.cos * bDist;
-        var by = cy + bit.sin * bDist;
-
-        var dr = bit.accentTint ? softAccR : EVOLVE_ICE[0];
-        var dg = bit.accentTint ? softAccG : EVOLVE_ICE[1];
-        var db = bit.accentTint ? softAccB : EVOLVE_ICE[2];
+        var y = baseY + wallOffsetY(u, curveAmp);
+        var slope = wallSlopeAngle(u, curveAmp, halfW);
+        // Inner cylinder perspective: letters slightly taller and tighter horizontally at edges
+        var scaleX = 1.0 - 0.16 * u * u;
+        var scaleY = 1.0 + 0.12 * u * u;
 
         ctx.save();
-        ctx.translate(bx, by);
-        ctx.rotate(bit.rotation);
+        ctx.translate(x, y);
+        ctx.rotate(slope);
+        ctx.scale(scaleX, scaleY);
 
-        // Zero-shadowBlur subtle luminous outer frame
-        var haloHalf = half * 1.42;
-        ctx.fillStyle = 'rgba(' + EVOLVE_MID[0] + ',' + EVOLVE_MID[1] + ',' + EVOLVE_MID[2] + ',' + (bAlpha * 0.09).toFixed(4) + ')';
-        ctx.fillRect(-haloHalf, -haloHalf, haloHalf * 2, haloHalf * 2);
+        // Zero-shadowBlur subtle soft glow halo
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = 'rgba(59, 130, 246, ' + (0.14 * fade).toFixed(4) + ')';
+        ctx.strokeText(ch, 0, 0);
 
-        if (!bit.hollow) {
-          ctx.fillStyle = 'rgba(' + dr + ',' + dg + ',' + db + ',' + (bAlpha * 0.14).toFixed(4) + ')';
-          ctx.fillRect(-half, -half, size, size);
+        // Crisp electric-blue primary fill (#60a5fa / #3b82f6)
+        ctx.fillStyle = 'rgba(96, 165, 250, ' + (0.46 * fade).toFixed(4) + ')';
+        ctx.fillText(ch, 0, 0);
+
+        ctx.restore();
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Element 1d: Counter-Scrolling 5x5 Pixel Digital Rune Strip
+    // ------------------------------------------------------------------
+    function drawPixelRuneBand(baseY, curveAmp, scrollPx) {
+      var halfW = width * 0.5;
+      var cellSize = clamp(Math.round(height * 0.0068), 3, 6);
+      var gap = Math.max(1, Math.round(cellSize * 0.25));
+      var pitch = cellSize + gap;
+      var glyphW = 5 * pitch;
+      var runeStep = Math.round(glyphW * 1.42);
+      var glyphCount = RUNE_GLYPHS.length;
+      var cyclePx = glyphCount * runeStep;
+
+      var offset = ((scrollPx % cyclePx) + cyclePx) % cyclePx;
+      var firstIdx = -Math.ceil(offset / runeStep) - 2;
+      var lastIdx = Math.ceil((width + cyclePx) / runeStep);
+
+      for (var i = firstIdx; i <= lastIdx; i++) {
+        var x = i * runeStep + offset - cyclePx;
+        if (x < -runeStep || x > width + runeStep) continue;
+
+        var u = (x - halfW) / halfW;
+        var fade = horizontalFade(u);
+        if (fade <= 0.015) continue;
+
+        // Leave a calm visual space every 6 runes (matches scene-3 grouped Digicode rhythm)
+        var slot = ((i % 7) + 7) % 7;
+        if (slot === 6) continue;
+
+        var glyphIdx = (((i * 3 + 1) % glyphCount) + glyphCount) % glyphCount;
+        var bitmap = RUNE_GLYPHS[glyphIdx];
+
+        var y = baseY + wallOffsetY(u, curveAmp);
+        var slope = wallSlopeAngle(u, curveAmp, halfW);
+        var scaleX = 1.0 - 0.14 * u * u;
+        var scaleY = 1.0 + 0.10 * u * u;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(slope);
+        ctx.scale(scaleX, scaleY);
+
+        var startX = -2.5 * pitch;
+        var startY = -2.5 * pitch;
+
+        // Subtle electric cobalt bloom + crisp 5x5 pixel blocks (#2563eb / #3b82f6)
+        ctx.fillStyle = 'rgba(37, 99, 235, ' + (0.14 * fade).toFixed(4) + ')';
+        for (var ry = 0; ry < 5; ry++) {
+          var rowStr = bitmap[ry];
+          for (var rx = 0; rx < 5; rx++) {
+            if (rowStr.charAt(rx) === '1') {
+              ctx.fillRect(startX + rx * pitch - 1, startY + ry * pitch - 1, cellSize + 2, cellSize + 2);
+            }
+          }
         }
 
-        ctx.lineWidth = 0.85 + bz * 0.75;
-        ctx.strokeStyle = 'rgba(' + dr + ',' + dg + ',' + db + ',' + (bAlpha * 0.44).toFixed(4) + ')';
-        ctx.strokeRect(-half, -half, size, size);
-
-        if (bit.innerBox && size > 6.5) {
-          var innerHalf = half * 0.46;
-          ctx.lineWidth = 0.7;
-          ctx.strokeStyle = 'rgba(' + EVOLVE_WHITE[0] + ',' + EVOLVE_WHITE[1] + ',' + EVOLVE_WHITE[2] + ',' + (bAlpha * 0.34).toFixed(4) + ')';
-          ctx.strokeRect(-innerHalf, -innerHalf, innerHalf * 2, innerHalf * 2);
+        ctx.fillStyle = 'rgba(59, 130, 246, ' + (0.38 * fade).toFixed(4) + ')';
+        for (var ry2 = 0; ry2 < 5; ry2++) {
+          var rowStr2 = bitmap[ry2];
+          for (var rx2 = 0; rx2 < 5; rx2++) {
+            if (rowStr2.charAt(rx2) === '1') {
+              ctx.fillRect(startX + rx2 * pitch, startY + ry2 * pitch, cellSize, cellSize);
+            }
+          }
         }
 
         ctx.restore();
       }
+    }
+
+    // ------------------------------------------------------------------
+    // Element 2: Subtle Blue DNA Double-Helix Ribbon with Pixel Rungs (72%~82%)
+    // ------------------------------------------------------------------
+    function drawDnaHelixRibbon(phase) {
+      var halfW = width * 0.5;
+      var centerY = height * 0.77;
+      var amp = height * 0.044;
+      var curveAmp = height * 0.022;
+      var cycles = 3.1;
+
+      // 2a. Vertical pixel base-pair ladder rungs between the two strands
+      var rungCount = clamp(Math.round(width / 34), 28, 52);
+      var barW = clamp(Math.round(width / 150), 5, 10);
+      var barH = 2.4;
+
+      for (var i = 0; i <= rungCount; i++) {
+        var t = i / rungCount;
+        var x = t * width;
+        var u = (x - halfW) / halfW;
+        var fade = 1.0 - smoothstep(0.68, 1.0, Math.abs(u));
+        if (fade <= 0.015) continue;
+
+        var theta = t * cycles * TWO_PI - phase;
+        var baseCurveY = centerY + wallOffsetY(u, curveAmp);
+        var yA = baseCurveY + Math.sin(theta) * amp;
+        var yB = baseCurveY + Math.sin(theta + Math.PI) * amp;
+        var span = Math.abs(yB - yA);
+        if (span < 6) continue;
+
+        var topY = Math.min(yA, yB);
+        var steps = Math.max(2, Math.floor(span / 6.2));
+        var depthFactor = 0.55 + 0.45 * Math.abs(Math.sin(theta));
+        var rungAlpha = 0.34 * fade * depthFactor;
+
+        for (var s = 1; s < steps; s++) {
+          var frac = s / steps;
+          var py = topY + frac * span;
+          // Blend from deep royal blue (#1d4ed8) toward luminous cyan-blue (#38bdf8) at mid-span
+          var isMid = frac > 0.3 && frac < 0.7;
+          ctx.fillStyle = isMid
+            ? 'rgba(56, 189, 248, ' + (rungAlpha * 0.92).toFixed(4) + ')'
+            : 'rgba(29, 78, 216, ' + rungAlpha.toFixed(4) + ')';
+          ctx.fillRect(x - barW * 0.5, py - barH * 0.5, barW, barH);
+        }
+      }
+
+      // 2b. Two smooth intertwined sine strands (#1d4ed8 -> #38bdf8, ~0.45 peak opacity)
+      var segments = 88;
+      for (var strand = 0; strand < 2; strand++) {
+        var phaseOffset = strand === 0 ? 0 : Math.PI;
+        var isCyanStrand = strand === 0;
+
+        // Soft glow pass + crisp core pass (zero shadowBlur)
+        for (var pass = 0; pass < 2; pass++) {
+          var isGlow = pass === 0;
+          ctx.beginPath();
+          for (var j = 0; j <= segments; j++) {
+            var st = j / segments;
+            var sx = st * width;
+            var su = (sx - halfW) / halfW;
+            var sy = centerY + wallOffsetY(su, curveAmp) + Math.sin(st * cycles * TWO_PI - phase + phaseOffset) * amp;
+            if (j === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+
+          if (typeof ctx.createLinearGradient === 'function') {
+            var grad = ctx.createLinearGradient(0, centerY, width, centerY);
+            var peakA = isGlow ? 0.14 : (isCyanStrand ? 0.45 : 0.38);
+            var midR = isCyanStrand ? 56 : 29;
+            var midG = isCyanStrand ? 189 : 78;
+            var midB = isCyanStrand ? 248 : 216;
+            grad.addColorStop(0.0, 'rgba(' + midR + ',' + midG + ',' + midB + ',0)');
+            grad.addColorStop(0.18, 'rgba(29,78,216,' + (peakA * 0.72).toFixed(4) + ')');
+            grad.addColorStop(0.50, 'rgba(' + midR + ',' + midG + ',' + midB + ',' + peakA.toFixed(4) + ')');
+            grad.addColorStop(0.82, 'rgba(29,78,216,' + (peakA * 0.72).toFixed(4) + ')');
+            grad.addColorStop(1.0, 'rgba(' + midR + ',' + midG + ',' + midB + ',0)');
+            ctx.strokeStyle = grad;
+          } else {
+            ctx.strokeStyle = isCyanStrand ? 'rgba(56, 189, 248, 0.35)' : 'rgba(29, 78, 216, 0.30)';
+          }
+
+          ctx.lineWidth = isGlow ? 4.4 : 1.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Element 3: Soft Cyan Floor Glow & Delicate Horizontal Wisps (50%, 84%)
+    // ------------------------------------------------------------------
+    function drawCyanFloorGlow(time) {
+      var cx = width * 0.5;
+      var cy = height * 0.84;
+      var rx = clamp(width * 0.18, 130, 290);
+      var ry = clamp(height * 0.042, 22, 46);
+      var breath = 0.92 + 0.08 * Math.sin(time * 1.15);
+
+      // 3a. Soft flattened elliptical cyan-teal pedestal glow (rgba(45, 212, 191, 0.22) -> transparent)
+      if (typeof ctx.createRadialGradient === 'function') {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, ry / rx);
+
+        var grad = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        grad.addColorStop(0.0, 'rgba(45, 212, 191, ' + (0.22 * breath).toFixed(4) + ')');
+        grad.addColorStop(0.35, 'rgba(56, 217, 200, ' + (0.11 * breath).toFixed(4) + ')');
+        grad.addColorStop(0.70, 'rgba(45, 212, 191, ' + (0.035 * breath).toFixed(4) + ')');
+        grad.addColorStop(1.0, 'rgba(45, 212, 191, 0)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3b. Subtle horizontal radiating light wisps echoing scene-3 floor sheen
+      var wispSpan = rx * 1.18;
+      for (var i = 0; i < FLOOR_WISPS.length; i++) {
+        var w = FLOOR_WISPS[i];
+        var pulse = 0.78 + 0.22 * Math.sin(time * 0.9 + w.phase);
+        var halfLen = wispSpan * w.len;
+        var a = w.alpha * pulse;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(w.angle);
+
+        if (typeof ctx.createLinearGradient === 'function') {
+          var lg = ctx.createLinearGradient(-halfLen, 0, halfLen, 0);
+          lg.addColorStop(0.0, 'rgba(45, 212, 191, 0)');
+          lg.addColorStop(0.32, 'rgba(45, 212, 191, ' + (a * 0.55).toFixed(4) + ')');
+          lg.addColorStop(0.50, 'rgba(153, 246, 228, ' + a.toFixed(4) + ')');
+          lg.addColorStop(0.68, 'rgba(45, 212, 191, ' + (a * 0.55).toFixed(4) + ')');
+          lg.addColorStop(1.0, 'rgba(45, 212, 191, 0)');
+          ctx.fillStyle = lg;
+        } else {
+          ctx.fillStyle = 'rgba(45, 212, 191, ' + (a * 0.5).toFixed(4) + ')';
+        }
+
+        ctx.fillRect(-halfLen, -w.thick * 0.5, halfLen * 2, w.thick);
+        ctx.restore();
+      }
+    }
+
+    function renderFrame(dt) {
+      if (dt > 0) {
+        elapsedSec += dt;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Shared concave cylinder perspective curvature for the mid-rear wraparound band (28%~56% H)
+      var curveAmp = height * 0.048;
+
+      // Element 1: Mid-rear 3D curved wraparound band
+      // 1a. Top teal pixel-matrix strip (~31% H, slow drift right-to-left)
+      drawPixelMatrixBand(height * 0.312, curveAmp * 1.05, 4, elapsedSec * 1.65, 11, 0.42);
+
+      // 1b. Main "EVOLUTION" spaced uppercase banner (~38.5% H, smooth horizontal wraparound)
+      drawEvolutionTextBand(height * 0.386, curveAmp, elapsedSec * 28.0);
+
+      // 1c. Secondary teal pixel-matrix strip below EVOLUTION (~45.8% H, gentle staggered drift)
+      drawPixelMatrixBand(height * 0.456, curveAmp * 0.94, 3, elapsedSec * 1.25 + 17.0, 29, 0.36);
+
+      // 1d. Lower retro 5x5 pixel geometric digital rune band (~52.5% H, counter-scrolling left-to-right)
+      drawPixelRuneBand(height * 0.526, curveAmp * 0.86, elapsedSec * 22.0);
+
+      // Element 2: Lower subtle blue DNA double-helix ribbon (~72%~82% H)
+      drawDnaHelixRibbon(elapsedSec * 0.55);
+
+      // Element 3: Soft cyan floor glow directly beneath the hero card (50%, 84%)
+      drawCyanFloorGlow(elapsedSec);
     }
 
     function stopLoop() {
@@ -597,7 +600,6 @@
       var dt = lastFrameTime > 0 ? clamp((now - lastFrameTime) / 1000, 0, 0.1) : FRAME_INTERVAL_MS / 1000;
       lastFrameTime = now;
 
-      updateAccent(now, dt);
       renderFrame(dt);
     }
 
@@ -605,7 +607,6 @@
       if (destroyed) return;
       if (reducedMotion) {
         stopLoop();
-        updateAccent(nowMs(), 0);
         renderFrame(0);
         return;
       }
@@ -638,7 +639,6 @@
       reducedMotion = Boolean(e && e.matches);
       if (reducedMotion) {
         stopLoop();
-        updateAccent(nowMs(), 0);
         renderFrame(0);
       } else {
         startLoop();
@@ -659,7 +659,6 @@
       }
     }
 
-    updateAccent(nowMs(), 0);
     resize();
     if (!reducedMotion) {
       startLoop();
@@ -672,7 +671,6 @@
       resume: startLoop,
       renderStaticFrame: function () {
         if (destroyed) return;
-        updateAccent(nowMs(), 0);
         renderFrame(0);
       },
       isRunning: function () {
