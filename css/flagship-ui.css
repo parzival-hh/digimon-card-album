@@ -1,0 +1,945 @@
+/* ==========================================================================
+   DIGIMON TCG BT-14 · FLAGSHIP SHOWCASE UI (APPLE / BANDAI EDITION)
+   1. Unified Frosted Top Toolbar Pill + Mouse-Tracking Glass Spotlight Border
+   2. Frameless macOS-Dock Magnetic Fan Left Standing Deck
+   3. Collapsible Right Material Swatch Drawer + Floating Edge Toggle Handle
+   4. Hero Action Bar + Press-to-Compare Original Flat Card Overlay
+   5. Immersive Mode, Narrow Viewport & 60fps Card-Flight Compatibility
+   ========================================================================== */
+
+/* ==========================================================================
+   0. MOUSE-TRACKING GLASS SPOTLIGHT BORDER (.glass-spotlight)
+   Driven by JS CSS vars: --spot-x, --spot-y (px or %)
+   ========================================================================== */
+.glass-spotlight {
+  --spot-x: 50%;
+  --spot-y: 50%;
+}
+
+.glass-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(
+    180px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(var(--card-accent-rgb, 245, 196, 81), 0.52) 34%,
+    rgba(56, 189, 248, 0.28) 58%,
+    transparent 78%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.glass-spotlight:hover::before,
+.glass-spotlight.is-spotlight::before {
+  opacity: 1;
+}
+
+.top-toolbar-pill.glass-spotlight::after,
+.dock.glass-spotlight::after,
+.hero-action-bar.glass-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(var(--card-accent-rgb, 245, 196, 81), 0.04) 42%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.top-toolbar-pill.glass-spotlight:hover::after,
+.dock.glass-spotlight:hover::after,
+.hero-action-bar.glass-spotlight:hover::after {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   1. UNIFIED MINIMAL FROSTED TOP TOOLBAR PILL (.top-toolbar-pill)
+   ========================================================================== */
+.top-toolbar-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(19, 26, 42, 0.72) 0%,
+    rgba(9, 14, 26, 0.82) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.48),
+    0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.top-toolbar-pill .btn {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(226, 232, 240, 0.90);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Crisp 1px semi-transparent vertical divider between adjacent visible toolbar buttons */
+.top-toolbar-pill .btn + .btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.top-toolbar-pill .toolbar-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  flex: 0 0 1px;
+  pointer-events: none;
+}
+
+.top-toolbar-pill .btn:hover {
+  transform: none;
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.top-toolbar-pill .btn:hover::before,
+.top-toolbar-pill .btn:hover + .btn::before {
+  opacity: 0;
+}
+
+.top-toolbar-pill .btn.active {
+  background: linear-gradient(
+    135deg,
+    rgba(245, 196, 81, 0.22) 0%,
+    rgba(56, 189, 248, 0.18) 100%
+  );
+  color: #fef3c7;
+  box-shadow:
+    inset 0 0 0 1px rgba(245, 196, 81, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+
+.top-toolbar-pill .btn:active {
+  transform: scale(0.955);
+}
+
+/* ==========================================================================
+   2. FRAMELESS MACOS-DOCK MAGNETIC FAN LEFT STANDING DECK (>= 1100px)
+   Driven by JS CSS vars: --dock-scale, --dock-x, --dock-rot, --dock-z
+   ========================================================================== */
+@media (min-width: 1100px) {
+  /* Extra bottom breathing room in hero corridor for #heroLabel + .hero-action-bar */
+  .cards-stage.has-active {
+    padding: 64px 268px 26px;
+  }
+
+  .cards-stage.has-active .hero-stage {
+    padding: 0 0 68px;
+  }
+
+  .cards-stage.has-active .card-slot {
+    height: clamp(440px, 72vh, 665px);
+    max-height: min(calc(100vh - 152px), calc((100vw - 610px) * 1.5));
+  }
+
+  .cards-stage.has-active .card-slot.focused {
+    height: clamp(470px, 76vh, 710px);
+    max-height: min(calc(100vh - 138px), calc((100vw - 580px) * 1.5));
+  }
+
+  /* Completely strip debug-box chrome from left deck wrapper */
+  .cards-stage.has-active .card-strip-wrap {
+    position: fixed !important;
+    left: 26px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible !important;
+    z-index: 42;
+  }
+
+  .cards-stage.has-active .card-strip-wrap::before,
+  .cards-stage.has-active .card-strip-wrap::after {
+    display: none !important;
+  }
+
+  /* Minimal floating frameless deck badge above the magnetic column */
+  .cards-stage.has-active .deck-header {
+    width: auto;
+    padding: 3px 10px;
+    margin: 0 0 10px 2px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 999px;
+    background: rgba(9, 14, 26, 0.52);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+      0 8px 20px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    gap: 8px;
+    font-size: 10.5px;
+    align-self: flex-start;
+  }
+
+  /* Single-column vertical overlapping magnetic fan stack */
+  .cards-stage.has-active .card-strip {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    width: auto !important;
+    padding: 16px 36px 16px 4px !important;
+    perspective: 1150px;
+    perspective-origin: 0% 50%;
+    transform-style: preserve-3d;
+    overflow: visible !important;
+  }
+
+  .cards-stage.has-active .card-strip .strip-card {
+    --dock-scale: 1;
+    --dock-x: 0px;
+    --dock-rot: -24deg;
+    --dock-z: 0px;
+    width: 68px;
+    height: 102px;
+    aspect-ratio: 2 / 3;
+    margin-left: 0 !important;
+    margin-top: -28px;
+    transform-origin: left center;
+    will-change: transform;
+  }
+
+  .cards-stage.has-active .card-strip .strip-card:first-child {
+    margin-top: 0;
+  }
+
+  .cards-stage.has-active .card-strip .strip-card::after {
+    bottom: -6px;
+    right: -18px;
+  }
+
+  /* Magnetic dock resting & neighbor-wave transform driven by --dock-* vars */
+  .cards-stage.visible.has-active .card-strip .strip-card,
+  .cards-stage.visible.has-active .card-strip .strip-card:nth-child(even) {
+    opacity: 0.96;
+    z-index: calc(12 + var(--deck-idx, 0));
+    transform:
+      translate3d(var(--dock-x, 0px), 0px, var(--dock-z, 0px))
+      rotateY(var(--dock-rot, -24deg))
+      rotateX(3deg)
+      scale(var(--dock-scale, 1));
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease;
+  }
+
+  /* Active non-drawn card keeps slight magnetic pop */
+  .cards-stage.visible.has-active .card-strip .strip-card.active {
+    z-index: 26;
+    transform:
+      translate3d(var(--dock-x, 12px), 0px, var(--dock-z, 18px))
+      rotateY(var(--dock-rot, -12deg))
+      rotateX(1deg)
+      scale(var(--dock-scale, 1.08));
+  }
+
+  /* Peak macOS-Dock hover fan expansion (up to translateX(42px) scale(1.28) rotateY(0deg)) */
+  .cards-stage.visible.has-active .card-strip .strip-card:hover,
+  .cards-stage.visible.has-active .card-strip .strip-card.is-hovered,
+  .cards-stage.visible.has-active .card-strip .strip-card:focus-visible {
+    opacity: 1;
+    z-index: 48;
+    transform:
+      translate3d(var(--dock-x, 42px), 0px, var(--dock-z, 48px))
+      rotateY(var(--dock-rot, 0deg))
+      rotateX(0deg)
+      scale(var(--dock-scale, 1.28));
+  }
+
+  /* Drawn empty dashed slot cleanly preserved inside the magnetic fan column */
+  .cards-stage.visible.has-active .card-strip .strip-card.is-drawn,
+  .cards-stage.visible.has-active .card-strip .strip-card.active.is-drawn {
+    z-index: calc(8 + var(--deck-idx, 0));
+    transform:
+      translate3d(var(--dock-x, -2px), 0px, -10px)
+      rotateY(var(--dock-rot, -22deg))
+      rotateX(2deg)
+      scale(var(--dock-scale, 0.94));
+  }
+
+  .cards-stage.visible.has-active .card-strip .strip-card.is-drawn:hover,
+  .cards-stage.visible.has-active .card-strip .strip-card.is-drawn.is-hovered,
+  .cards-stage.visible.has-active .card-strip .strip-card.is-drawn:focus-visible,
+  .cards-stage.visible.has-active .card-strip .strip-card.active.is-drawn:hover,
+  .cards-stage.visible.has-active .card-strip .strip-card.active.is-drawn.is-hovered,
+  .cards-stage.visible.has-active .card-strip .strip-card.active.is-drawn:focus-visible {
+    z-index: 38;
+    transform:
+      translate3d(var(--dock-x, 18px), 0px, 14px)
+      rotateY(-8deg)
+      rotateX(0deg)
+      scale(var(--dock-scale, 1.06));
+  }
+
+  /* Crisp hover card name badge on the magnetic column */
+  .cards-stage.has-active .card-strip .deck-name-tip {
+    bottom: 4px;
+    font-size: 9px;
+    padding: 2px 6px;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 680px) {
+  .cards-stage.has-active .card-strip .strip-card {
+    width: 60px;
+    height: 90px;
+    margin-top: -26px;
+  }
+
+  .cards-stage.has-active .card-strip .strip-card:first-child {
+    margin-top: 0;
+  }
+}
+
+/* ==========================================================================
+   3. COLLAPSIBLE RIGHT MATERIAL SWATCH DRAWER + EDGE TOGGLE HANDLE
+   (.dock, .dock-collapsed, .dock-edge-toggle, .finish-swatch, .swatch-chip)
+   ========================================================================== */
+@media (min-width: 1100px) {
+  body:not(.immersive) .dock {
+    width: 256px;
+    max-width: 256px;
+    padding: 15px 14px;
+    border-radius: 22px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, transparent 26%),
+      radial-gradient(ellipse at 50% 0%, rgba(var(--card-accent-rgb, 245, 196, 81), 0.10), transparent 62%),
+      rgba(10, 15, 27, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow:
+      0 26px 56px rgba(0, 0, 0, 0.68),
+      0 2px 10px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.34s ease;
+  }
+
+  /* Smooth slide-out collapsed state to right viewport edge */
+  body:not(.immersive) .dock.dock-collapsed,
+  body:not(.immersive) .dock.visible.dock-collapsed,
+  body:not(.immersive).dock-collapsed .dock,
+  body:not(.immersive).dock-collapsed .dock.visible {
+    transform: translate3d(calc(100% + 36px), -50%, 0) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Drawer header bar (if rendered inside .dock) */
+.dock-drawer-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(241, 245, 249, 0.92);
+}
+
+.dock-close-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(203, 213, 225, 0.85);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.dock-close-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+}
+
+.dock-close-btn:active {
+  transform: scale(0.92);
+}
+
+/* Floating Right-Edge Drawer Handle Pill (.dock-edge-toggle) */
+.dock-edge-toggle {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translate3d(0, -50%, 0);
+  z-index: 46;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #fef3c7;
+  background: linear-gradient(
+    135deg,
+    rgba(16, 24, 42, 0.84) 0%,
+    rgba(9, 15, 28, 0.90) 100%
+  );
+  border: 1px solid rgba(var(--card-accent-rgb, 245, 196, 81), 0.44);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.56),
+    0 0 18px rgba(var(--card-accent-rgb, 245, 196, 81), 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.28s ease,
+    border-color 0.22s ease,
+    box-shadow 0.24s ease;
+  animation: flagshipEdgePulse 3.6s ease-in-out infinite;
+}
+
+.dock-edge-toggle.visible,
+.dock-edge-toggle.show,
+body.dock-collapsed .dock-edge-toggle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dock-edge-toggle:hover {
+  transform: translate3d(-5px, -50%, 0) scale(1.04);
+  border-color: rgba(var(--card-accent-rgb, 245, 196, 81), 0.80);
+  color: #ffffff;
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.62),
+    0 0 24px rgba(var(--card-accent-rgb, 245, 196, 81), 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.dock-edge-toggle:active {
+  transform: translate3d(-2px, -50%, 0) scale(0.955);
+}
+
+@keyframes flagshipEdgePulse {
+  0%, 100% {
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.56),
+      0 0 14px rgba(var(--card-accent-rgb, 245, 196, 81), 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  50% {
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.56),
+      0 0 24px rgba(var(--card-accent-rgb, 245, 196, 81), 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+}
+
+/* 8 Finish Buttons Upgraded to Visual Material Swatch Cards */
+.dock .fin-btn.finish-swatch,
+.dock .finish-btn.finish-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 6px 8px;
+  min-height: 36px;
+  border-radius: 11px;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.finish-swatch .swatch-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swatch-chip {
+  position: relative;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.48),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.finish-swatch:hover .swatch-chip,
+.finish-swatch.active .swatch-chip {
+  transform: scale(1.08);
+  border-color: rgba(255, 255, 255, 0.58);
+}
+
+/* Swatch 0: Classic HDR Rainbow Diagonal Hologram */
+.swatch-chip.swatch-0 {
+  background:
+    linear-gradient(125deg, transparent 28%, rgba(255, 255, 255, 0.72) 48%, transparent 64%),
+    linear-gradient(135deg, #38bdf8 0%, #4ade80 28%, #fde047 54%, #f472b6 78%, #818cf8 100%);
+}
+
+/* Swatch 1: Ultra Rare Brushed Gold Metal */
+.swatch-chip.swatch-1 {
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #784c0a 0%, #f5c451 34%, #fef3c7 52%, #d97706 74%, #fde68a 100%);
+}
+
+/* Swatch 2: Secret Rare Neon Diagonal Prism Grating */
+.swatch-chip.swatch-2 {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.28) 0 1.5px, transparent 1.5px 4px),
+    repeating-linear-gradient(-45deg, rgba(56, 189, 248, 0.34) 0 1.5px, transparent 1.5px 4px),
+    linear-gradient(135deg, #06b6d4 0%, #a855f7 52%, #ec4899 100%);
+}
+
+/* Swatch 3: Ultimate Rare Cyan-Gold Embossed Relief */
+.swatch-chip.swatch-3 {
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(253, 224, 71, 0.45) 0 1.5px, transparent 1.5px 4.5px),
+    linear-gradient(145deg, #0f294a 0%, #1d4e89 48%, #b47818 100%);
+}
+
+/* Swatch 4: Premium Gold Leaf Liquid Molten Gold */
+.swatch-chip.swatch-4 {
+  background:
+    radial-gradient(circle at 28% 26%, #ffffff 0%, #fef08a 26%, transparent 56%),
+    linear-gradient(140deg, #92400e 0%, #f59e0b 32%, #fde047 56%, #b45309 78%, #fef08a 100%);
+}
+
+/* Swatch 5: Starlight Rare Stardust Violet-Cyan Starburst */
+.swatch-chip.swatch-5 {
+  background:
+    radial-gradient(circle at 32% 32%, #ffffff 0 1.6px, transparent 3.5px),
+    radial-gradient(circle at 70% 66%, #7dd3fc 0 1.5px, transparent 3.5px),
+    radial-gradient(circle at 68% 28%, #f9a8d4 0 1.2px, transparent 3px),
+    linear-gradient(135deg, #1e1b4b 0%, #4338ca 42%, #0ea5e9 78%, #c084fc 100%);
+}
+
+/* Swatch 6: Ghost Rare Silver-White Pearl Phantom */
+.swatch-chip.swatch-6 {
+  background:
+    linear-gradient(130deg, rgba(255, 255, 255, 0.85) 0%, rgba(186, 230, 253, 0.55) 36%, rgba(244, 114, 182, 0.25) 62%, rgba(226, 232, 240, 0.92) 100%),
+    linear-gradient(180deg, #94a3b8 0%, #e2e8f0 50%, #cbd5e1 100%);
+}
+
+/* Swatch 7: Quarter Century Crushed Diamond Prism Sparkle */
+.swatch-chip.swatch-7 {
+  background:
+    conic-gradient(from 20deg at 50% 50%, #ffffff 0deg 35deg, #38bdf8 35deg 95deg, #fde047 95deg 155deg, #f472b6 155deg 220deg, #4ade80 220deg 285deg, #c084fc 285deg 335deg, #ffffff 335deg 360deg);
+}
+
+/* ==========================================================================
+   4. HERO INTERACTIVE ACTION BAR (.hero-action-bar) & ORIGINAL CARD COMPARE
+   ========================================================================== */
+.hero-action-bar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 23, 38, 0.78) 0%,
+    rgba(8, 13, 25, 0.86) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+  z-index: 34;
+  transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Automatically position cleanly beneath #heroLabel when placed inside .card-slot */
+.card-slot > .hero-action-bar {
+  position: absolute;
+  top: calc(100% + 40px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hero-action-bar button,
+.hero-action-bar .hero-act-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5.5px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(226, 232, 240, 0.90);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.22s ease,
+    color 0.2s ease;
+}
+
+.hero-action-bar button:hover,
+.hero-action-bar .hero-act-btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.hero-action-bar button:active,
+.hero-action-bar .hero-act-btn:active {
+  transform: scale(0.955);
+}
+
+/* Cyan-Gold Breathing Glow on Active Hero Action Button (Cruise / Compare / Drawer Open) */
+.hero-action-bar button.is-active,
+.hero-action-bar button.active,
+.hero-action-bar .hero-act-btn.is-active,
+.hero-action-bar .hero-act-btn.active {
+  background: linear-gradient(
+    135deg,
+    rgba(245, 196, 81, 0.24) 0%,
+    rgba(56, 189, 248, 0.24) 100%
+  );
+  border-color: rgba(125, 211, 252, 0.66);
+  color: #ffffff;
+  font-weight: 600;
+  animation: flagshipBreathGlow 2.6s ease-in-out infinite;
+}
+
+@keyframes flagshipBreathGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 12px rgba(56, 189, 248, 0.24),
+      0 0 18px rgba(245, 196, 81, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+  50% {
+    box-shadow:
+      0 0 18px rgba(56, 189, 248, 0.44),
+      0 0 26px rgba(245, 196, 81, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  }
+}
+
+/* Original Flat Card Press-to-Compare Overlay inside .card-front */
+.orig-compare-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  border-radius: 16px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: #070b14;
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.78),
+    0 0 0 1.5px rgba(255, 255, 255, 0.28),
+    0 0 26px rgba(56, 189, 248, 0.22);
+  transition: opacity 0.18s ease;
+}
+
+.orig-compare-overlay img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+  pointer-events: none;
+}
+
+#heroSlot.is-comparing-orig .orig-compare-overlay,
+.card-slot.is-comparing-orig .orig-compare-overlay {
+  opacity: 1;
+}
+
+.orig-compare-badge {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #f8fafc;
+  white-space: nowrap;
+  background: linear-gradient(
+    135deg,
+    rgba(9, 15, 30, 0.86) 0%,
+    rgba(15, 28, 52, 0.88) 100%
+  );
+  border: 1px solid rgba(125, 211, 252, 0.52);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.60),
+    0 0 14px rgba(56, 189, 248, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   5. IMMERSIVE MODE, NARROW VIEWPORTS (<= 1099px) & 60FPS FLIGHT PROTECTION
+   ========================================================================== */
+body.immersive .dock-edge-toggle,
+body.immersive .hero-action-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateX(-50%) translateY(10px);
+}
+
+body.immersive .dock-edge-toggle {
+  transform: translate3d(24px, -50%, 0) !important;
+}
+
+/* Restore frosted horizontal top peek bar in Immersive Pure View mode */
+body.immersive .cards-stage.has-active .card-strip-wrap {
+  position: fixed !important;
+  top: 20px !important;
+  left: 50% !important;
+  transform: translateX(-50%) translateY(-32px) !important;
+  width: auto !important;
+  max-width: min(94vw, 680px) !important;
+  padding: 6px 20px 8px !important;
+  border-radius: 20px !important;
+  background: rgba(10, 14, 24, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.62) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+body.immersive.strip-peek .cards-stage.has-active .card-strip-wrap {
+  transform: translateX(-50%) translateY(0) scale(0.92) !important;
+  opacity: 0.96 !important;
+  pointer-events: auto !important;
+}
+
+body.immersive .cards-stage.has-active .card-strip {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px 16px 2px !important;
+}
+
+body.immersive .cards-stage.has-active .card-strip .strip-card {
+  width: 64px;
+  height: 96px;
+  margin-top: 0 !important;
+  transform-origin: center bottom;
+}
+
+body.immersive .cards-stage.has-active .card-strip .strip-card + .strip-card {
+  margin-left: -22px !important;
+}
+
+body.immersive .cards-stage.visible.has-active .card-strip .strip-card,
+body.immersive .cards-stage.visible.has-active .card-strip .strip-card:nth-child(even) {
+  transform:
+    translateX(var(--spread-x, 0px))
+    translateY(var(--deck-arc, 0px))
+    translateZ(var(--deck-tz, 0px))
+    rotateY(var(--deck-ry, -32deg))
+    rotateX(4deg)
+    scale(1);
+}
+
+body.immersive .cards-stage.visible.has-active .card-strip .strip-card:hover,
+body.immersive .cards-stage.visible.has-active .card-strip .strip-card.is-hovered,
+body.immersive .cards-stage.visible.has-active .card-strip .strip-card:focus-visible {
+  z-index: 36;
+  transform:
+    translateX(var(--spread-x, 0px))
+    translateY(-14px)
+    translateZ(34px)
+    rotateY(0deg)
+    rotateX(0deg)
+    scale(1.10);
+}
+
+body.immersive .cards-stage.has-active .deck-header {
+  display: none;
+}
+
+body.immersive .cards-stage.has-active {
+  padding: 20px;
+}
+
+body.immersive .cards-stage.has-active .hero-stage {
+  padding: 0;
+}
+
+body.immersive .cards-stage.has-active .card-slot {
+  height: clamp(500px, 84vh, 780px);
+  max-height: calc(100vh - 48px);
+}
+
+body.immersive .cards-stage.has-active .card-slot.focused {
+  height: clamp(520px, 88vh, 820px);
+  max-height: calc(100vh - 36px);
+}
+
+@media (max-width: 1099px) {
+  .top-toolbar-pill {
+    padding: 2px;
+  }
+
+  .top-toolbar-pill .btn {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .dock-edge-toggle {
+    display: none;
+  }
+
+  .card-slot > .hero-action-bar {
+    top: calc(100% + 36px);
+    gap: 4px;
+    padding: 3px;
+  }
+
+  .hero-action-bar button,
+  .hero-action-bar .hero-act-btn {
+    padding: 4.5px 9px;
+    font-size: 10.5px;
+  }
+
+  .dock .fin-btn.finish-swatch,
+  .dock .finish-btn.finish-swatch {
+    min-height: 30px;
+    padding: 4px 7px;
+    gap: 5px;
+  }
+
+  .swatch-chip {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+  }
+
+  body.immersive .cards-stage.has-active {
+    padding: 16px;
+  }
+
+  body.immersive .cards-stage.has-active .card-slot {
+    height: clamp(360px, 82vh, 660px);
+    max-height: min(calc(100vh - 48px), calc(86vw * 1.5));
+  }
+}
+
+body.is-card-flying .top-toolbar-pill,
+body.is-card-flying .dock-edge-toggle,
+body.is-card-flying .hero-action-bar {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-edge-toggle,
+  .hero-action-bar button.is-active,
+  .hero-action-bar .hero-act-btn.is-active {
+    animation: none;
+  }
+}

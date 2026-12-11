@@ -1241,6 +1241,7 @@
 <link rel="stylesheet" href="css/pack-realism.css?v=13" />
 <link rel="stylesheet" href="css/skill-callout.css?v=1" />
 <link rel="stylesheet" href="css/ui-polish.css?v=1" />
+<link rel="stylesheet" href="css/flagship-ui.css?v=1" />
 </head>
 <body>
 
@@ -1267,7 +1268,7 @@
       <p>BLAST ACE BT-14 · 6-CARD BOOSTER · NANO BANANA 3</p>
     </div>
   </div>
-  <div class="top-actions">
+  <div class="top-actions top-toolbar-pill glass-spotlight">
     <button class="btn" id="btnSfx" aria-pressed="false" title="开启/关闭拆包与抽卡音效">🔊 音效</button>
     <button class="btn" id="btnImmersive" aria-pressed="false" title="隐藏页面其他按钮、底栏与顶部层叠卡牌，仅保留纯净闪卡 (快捷键 H)">👁 纯享模式</button>
     <button class="btn" id="btnRepack" style="display:none">🔄 再拆一包</button>
@@ -1353,6 +1354,10 @@
             <div class="hero-fallback-code" id="heroFallbackCode">BT14-007 ★ SR</div>
             <div class="hero-fallback-note">2K 分层图加载占位 · 素材合并后自动激活 2.5D 镭射</div>
           </div>
+          <div class="orig-compare-overlay" id="origCompareOverlay" aria-hidden="true">
+            <img id="origCompareImg" alt="原卡平面对比" />
+            <span class="orig-compare-badge">原卡平面 · 松开返回 2.5D</span>
+          </div>
         </div>
         <div class="card-face card-back">
           <div class="back-crest">DG</div>
@@ -1365,6 +1370,11 @@
         <span id="heroName">亚古兽 · Agumon</span>
         <span class="rarity-chip" id="heroRarity">BT14-007 ★ SR</span>
       </div>
+      <div class="hero-action-bar glass-spotlight" id="heroActionBar">
+        <button class="hero-act-btn" id="btnCompareOrig" type="button" title="按住对比原卡平面效果 (长按 Space)">👁 按住对比原卡</button>
+        <button class="hero-act-btn" id="btnAutoOrbit" type="button" aria-pressed="false" title="开启/关闭自动 3D 巡航精赏">🌀 自动巡航</button>
+        <button class="hero-act-btn" id="btnOpenDrawer" type="button" title="展开/收起 8 种工艺材质调色盘 (C)">✦ 工艺</button>
+      </div>
     </div>
 
     <button class="hero-nav next" id="btnNextCard" aria-label="下一张卡牌" title="下一张 (→)">›</button>
@@ -1372,16 +1382,16 @@
 </main>
 
 <!-- ====== BOTTOM 8-FINISH RARITY DOCK ====== -->
-<div class="dock" id="dock">
+<div class="dock glass-spotlight dock-collapsed" id="dock">
   <div class="finish-row" id="finishRow">
-    <button class="fin-btn active" data-fin="0">经典 HDR 镭射 (holo-card)</button>
-    <button class="fin-btn" data-fin="1">金字 UR</button>
-    <button class="fin-btn" data-fin="2">秘闪 Secret</button>
-    <button class="fin-btn" data-fin="3">浮雕 Ultimate</button>
-    <button class="fin-btn" data-fin="4">全金 Gold</button>
-    <button class="fin-btn" data-fin="5">星光 Starlight</button>
-    <button class="fin-btn" data-fin="6">幽灵 Ghost</button>
-    <button class="fin-btn" data-fin="7">25周年碎钻</button>
+    <button class="fin-btn finish-swatch active" data-fin="0"><span class="swatch-chip swatch-0" aria-hidden="true"></span>经典 HDR 镭射 (holo-card)</button>
+    <button class="fin-btn finish-swatch" data-fin="1"><span class="swatch-chip swatch-1" aria-hidden="true"></span>金字 UR</button>
+    <button class="fin-btn finish-swatch" data-fin="2"><span class="swatch-chip swatch-2" aria-hidden="true"></span>秘闪 Secret</button>
+    <button class="fin-btn finish-swatch" data-fin="3"><span class="swatch-chip swatch-3" aria-hidden="true"></span>浮雕 Ultimate</button>
+    <button class="fin-btn finish-swatch" data-fin="4"><span class="swatch-chip swatch-4" aria-hidden="true"></span>全金 Gold</button>
+    <button class="fin-btn finish-swatch" data-fin="5"><span class="swatch-chip swatch-5" aria-hidden="true"></span>星光 Starlight</button>
+    <button class="fin-btn finish-swatch" data-fin="6"><span class="swatch-chip swatch-6" aria-hidden="true"></span>幽灵 Ghost</button>
+    <button class="fin-btn finish-swatch" data-fin="7"><span class="swatch-chip swatch-7" aria-hidden="true"></span>25周年碎钻</button>
   </div>
   <div class="slider-row">
     <div class="slider-head"><span>裸眼景深</span><span class="slider-val" id="valDepth">1.70</span></div>
@@ -1401,6 +1411,7 @@
   </div>
   <button class="btn-reset-params" id="btnResetParams" type="button">↺ 重置默认参数</button>
 </div>
+<button class="dock-edge-toggle glass-spotlight" id="btnDockToggle" type="button" aria-expanded="false" title="展开/收起工艺调色盘 (快捷键 C)">✦ 工艺</button>
 
 <div class="ui-toast" id="uiToast" role="status" aria-live="polite"></div>
 
@@ -1409,6 +1420,7 @@
 <script src="js/tex-optimizer.js?v=1"></script>
 <script src="js/digital-bg.js?v=3"></script>
 <script src="js/skill-callout.js?v=1"></script>
+<script src="js/flagship-ux.js?v=1"></script>
 <script>
 (() => {
   // =========================================================
@@ -2327,6 +2339,9 @@
   const heroFallbackBadge = document.getElementById('heroFallbackBadge');
   const heroFallbackTitle = document.getElementById('heroFallbackTitle');
   const heroFallbackCode = document.getElementById('heroFallbackCode');
+  const origCompareImg = document.getElementById('origCompareImg');
+  const heroActionBar = document.getElementById('heroActionBar');
+  const btnAutoOrbit = document.getElementById('btnAutoOrbit');
   const btnPrevCard = document.getElementById('btnPrevCard');
   const btnNextCard = document.getElementById('btnNextCard');
 
@@ -2950,6 +2965,9 @@
 
     if (sharedGl) {
       sharedGl.setActiveCard(card.id);
+    }
+    if (origCompareImg) {
+      origCompareImg.src = `cards/${card.id}/source.webp?v=3`;
     }
     syncSkillCalloutCard(card.id);
     syncHeroFallback();
@@ -3629,6 +3647,11 @@
   });
   heroSlot.addEventListener('pointermove', e => {
     if (activeIndex < 0) return;
+    if (e.target && e.target.closest && e.target.closest('#heroActionBar')) {
+      hero.hover = false;
+      hero.hasPrevPtr = false;
+      return;
+    }
     const r = heroSlot.getBoundingClientRect();
     const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
     const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
@@ -3651,8 +3674,9 @@
     hero.tx = nx;
     hero.ty = ny;
   });
-  heroSlot.addEventListener('click', () => {
+  heroSlot.addEventListener('click', e => {
     if (activeIndex < 0) return;
+    if (e.target && e.target.closest && e.target.closest('#heroActionBar')) return;
     heroFocused = !heroFocused;
     heroSlot.classList.toggle('focused', heroFocused);
     requestAnimationFrame(() => syncHeroCanvasResolution());
@@ -3667,9 +3691,46 @@
   }
   heroSlot.addEventListener('dblclick', e => {
     if (activeIndex < 0) return;
+    if (e.target && e.target.closest && e.target.closest('#heroActionBar')) return;
     e.stopPropagation();
     toggleHeroFlip();
   });
+
+  if (heroActionBar) {
+    heroActionBar.addEventListener('pointerenter', () => {
+      hero.hover = false;
+      hero.hasPrevPtr = false;
+    });
+  }
+
+  let autoOrbit = false;
+  function setAutoOrbit(enabled, silent = false) {
+    autoOrbit = Boolean(enabled);
+    if (btnAutoOrbit) {
+      btnAutoOrbit.classList.toggle('is-active', autoOrbit);
+      btnAutoOrbit.setAttribute('aria-pressed', String(autoOrbit));
+    }
+    if (!silent) {
+      showToast(autoOrbit ? '🌀 自动 3D 巡航已开启' : '🌀 自动 3D 巡航已关闭');
+    }
+  }
+  if (btnAutoOrbit) {
+    btnAutoOrbit.addEventListener('click', () => {
+      setAutoOrbit(!autoOrbit);
+    });
+  }
+
+  if (window.DIGIMON_FLAGSHIP_UX && typeof window.DIGIMON_FLAGSHIP_UX.init === 'function') {
+    window.DIGIMON_FLAGSHIP_UX.init({
+      onStepCard: (dir) => {
+        if (isPackOpen && activeIndex >= 0) {
+          selectCard(activeIndex + dir);
+        }
+      },
+      onToast: showToast,
+      isPackOpen: () => isPackOpen
+    });
+  }
 
   btnPrevCard.addEventListener('click', () => {
     if (isPackOpen) selectCard(activeIndex < 0 ? PACK_CARDS.length - 1 : activeIndex - 1);
@@ -3758,7 +3819,11 @@
     const sec = t * 0.001;
     const now = performance.now();
 
-    if (!hero.hover) {
+    const isOrbiting = autoOrbit && !hero.hover && !hero.flipped && activeIndex >= 0 && !isFlightActive;
+    if (isOrbiting) {
+      hero.tx = Math.sin(sec * 1.15) * 0.72;
+      hero.ty = Math.cos(sec * 0.82) * 0.52;
+    } else if (!hero.hover) {
       hero.tx = 0;
       hero.ty = 0;
     }
@@ -3773,14 +3838,15 @@
       hero.activeHold *= Math.exp(-dt * (hero.hover ? 3.2 : 5.5));
     }
 
-    // Compute dynamic surge target from pointer velocity + view tilt + card reveal impulse
+    // Compute dynamic surge target from pointer velocity + view tilt + card reveal impulse + auto-orbit
     const viewMag = Math.hypot(hero.cx * 0.52, hero.cy * 0.52);
     const velTerm = Math.min(1.0, hero.vel * 0.95);
     const tiltTerm = Math.min(1.0, viewMag * 1.85) * hero.activeHold;
     const revealTerm = hero.revealPulse * 0.92;
+    const orbitSurge = isOrbiting ? (0.35 + 0.35 * (0.5 + 0.5 * Math.sin(sec * 1.4))) : 0.0;
     const targetSurge = (hero.flipped || activeIndex < 0)
       ? 0.0
-      : Math.min(1.0, Math.max(velTerm, revealTerm, tiltTerm * 0.92 + velTerm * 0.45));
+      : Math.min(1.0, Math.max(velTerm, revealTerm, orbitSurge, tiltTerm * 0.92 + velTerm * 0.45));
 
     // Second-order spring ease: punchy slight elastic overshoot on lunge, smooth damped retract on rest
     const lunging = targetSurge > hero.surge;
