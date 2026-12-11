@@ -1290,11 +1290,11 @@
         <div class="pack-crimp-top" aria-hidden="true"></div>
         <span class="pack-tear-notch-l" aria-hidden="true"></span>
         <span class="pack-tear-notch-r" aria-hidden="true"></span>
-        <img src="assets/pack-cover.webp?v=2" alt="Pack Top" />
+        <img src="assets/pack-cover.webp?v=3" alt="Pack Top" />
         <div class="pack-flap-sheen" aria-hidden="true"></div>
       </div>
       <div class="pack-main">
-        <img src="assets/pack-cover.webp?v=2" alt="Digimon Booster Pack" />
+        <img src="assets/pack-cover.webp?v=3" alt="Digimon Booster Pack" />
         <div class="pack-crimp-bottom" aria-hidden="true"></div>
       </div>
       <div class="pack-volume" aria-hidden="true"></div>
@@ -1676,15 +1676,7 @@
       float monShadow = clamp(shSum, 0.0, 1.0) * cardMask * (0.80 * smoothstep(0.0, 0.95, surgeClamped) * (0.35 + 0.65 * popEase));
       bg.rgb = mix(bg.rgb, bg.rgb * vec3(0.08, 0.10, 0.18), monShadow);
 
-      // Deep recessed diorama box shadow on all 4 inner walls + directional frame overhang shadow
-      float innerAO = smoothstep(-0.15, 0.0, edgeDist) * (0.24 + 0.24 * surgeClamped)
-                    + smoothstep(-0.045, 0.0, edgeDist) * (0.20 + 0.14 * surgeClamped);
-      vec2 wallP = p - uView * (0.048 * surgeClamped) + vec2(0.0, 0.024 * surgeClamped);
-      vec2 wallEdge = abs((wallP - 0.5) * vec2(1.0, uCardAspect)) - (vec2(0.5, uCardAspect * 0.5) - vec2(0.045));
-      float wallDist = length(max(wallEdge, 0.0)) + min(max(wallEdge.x, wallEdge.y), 0.0) - 0.045;
-      float wallShadow = smoothstep(-0.075, 0.015, wallDist) * (0.14 + 0.28 * surgeClamped);
-      float innerShade = clamp(innerAO + wallShadow, 0.0, 0.80) * cardMask;
-      bg.rgb *= (1.0 - innerShade * 0.78);
+      // Keep all 4 card borders crisp, bright & transparent (no dark inner vignette band)
 
       // Crisp metallic card rim bevel tucked BEHIND the protruding monster for instant pop-out frame reference
       float rimBand = smoothstep(-0.018, -0.005, edgeDist) * (1.0 - smoothstep(-0.004, 0.002, edgeDist)) * cardMask;
@@ -1920,8 +1912,9 @@
       const img = new Image();
       img.onload = () => {
         const uploadTask = () => {
-          const src = (window.DIGIMON_TEX_OPT && typeof window.DIGIMON_TEX_OPT.prepareUploadSource === 'function')
-            ? window.DIGIMON_TEX_OPT.prepareUploadSource(img, 1280)
+          const shouldOptimize = key === 'bg' || key === 'str';
+          const src = (shouldOptimize && window.DIGIMON_TEX_OPT && typeof window.DIGIMON_TEX_OPT.prepareUploadSource === 'function')
+            ? window.DIGIMON_TEX_OPT.prepareUploadSource(img, 1600)
             : img;
           gl.bindTexture(gl.TEXTURE_2D, t);
           gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -1954,25 +1947,25 @@
         id: card.id,
         bgMode: card.bgMode,
         status,
-        artTex:    loadImgTex(`${basePath}/monster.webp?v=2`, card.id, 'art', status),
-        bgTex:     loadImgTex(`${basePath}/background.webp?v=2`, card.id, 'bg', status),
-        uiTex:     loadImgTex(`${basePath}/ui.webp?v=4`, card.id, 'ui', status),
-        strTex:    loadImgTex(`${basePath}/structure.webp?v=2`, card.id, 'str', status),
-        avatarTex: loadImgTex(`${basePath}/avatar.webp?v=4`, card.id, 'avatar', status)
+        artTex:    loadImgTex(`${basePath}/monster.webp?v=3`, card.id, 'art', status),
+        bgTex:     loadImgTex(`${basePath}/background.webp?v=3`, card.id, 'bg', status),
+        uiTex:     loadImgTex(`${basePath}/ui.webp?v=5`, card.id, 'ui', status),
+        strTex:    loadImgTex(`${basePath}/structure.webp?v=3`, card.id, 'str', status),
+        avatarTex: loadImgTex(`${basePath}/avatar.webp?v=5`, card.id, 'avatar', status)
       });
     });
 
     activeSet = texCache.get(cards[0].id);
 
     const maxTexSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
-    const maxCanvasW = Math.min(2048, Math.floor(maxTexSize / 1.5));
+    const maxCanvasW = Math.min(2560, Math.floor(maxTexSize / 1.5));
 
     function computeTargetWidth(overrideCssW = 0) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
       const cssW = overrideCssW > 48
         ? overrideCssW
         : (canvas.clientWidth || (canvas.parentElement ? canvas.parentElement.clientWidth * 1.6 : 0));
-      const rawW = cssW > 48 ? Math.round(cssW * dpr) : (window.innerWidth < 640 ? 768 : 1088);
+      const rawW = cssW > 48 ? Math.round(cssW * dpr) : (window.innerWidth < 640 ? 960 : 1280);
       const snapped = Math.round(rawW / 16) * 16;
       return Math.max(768, Math.min(maxCanvasW, snapped));
     }
@@ -2353,7 +2346,7 @@
 
     const faceImg = document.createElement('img');
     faceImg.className = 'deck-face-img';
-    faceImg.src = `cards/${card.id}/source.webp?v=2`;
+    faceImg.src = `cards/${card.id}/source.webp?v=3`;
     faceImg.alt = card.fullName;
     faceImg.draggable = false;
     faceImg.decoding = 'async';
@@ -2415,7 +2408,7 @@
   PACK_CARDS.forEach(card => {
     const preloadImg = new Image();
     preloadImg.decoding = 'async';
-    preloadImg.src = `cards/${card.id}/source.webp?v=2`;
+    preloadImg.src = `cards/${card.id}/source.webp?v=3`;
     if (typeof preloadImg.decode === 'function') {
       preloadImg.decode().catch(() => {});
     }
@@ -2486,7 +2479,7 @@
       heroFallbackImg.onerror = () => {
         heroFallback.classList.remove('has-source');
       };
-      heroFallbackImg.src = `cards/${card.id}/source.webp?v=2`;
+      heroFallbackImg.src = `cards/${card.id}/source.webp?v=3`;
       heroFallbackImg.alt = card.fullName;
     }
   }
@@ -2599,7 +2592,7 @@
     el.style.setProperty('--flight-accent', card.accentHex);
     el.style.setProperty('--flight-accent-rgb', card.accentRgb);
     if (persistentFlightImg) {
-      const nextSrc = `cards/${card.id}/source.webp?v=2`;
+      const nextSrc = `cards/${card.id}/source.webp?v=3`;
       if (persistentFlightImg.dataset.cardId !== card.id) {
         persistentFlightImg.dataset.cardId = card.id;
         persistentFlightImg.src = nextSrc;
