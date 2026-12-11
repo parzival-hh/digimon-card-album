@@ -878,53 +878,349 @@ body.immersive .cards-stage.has-active .card-slot.focused {
   max-height: calc(100vh - 36px);
 }
 
-@media (max-width: 1099px) {
-  .top-toolbar-pill {
-    padding: 2px;
-  }
-
-  .top-toolbar-pill .btn {
-    padding: 5px 10px;
-    font-size: 11px;
-  }
-
-  .dock-edge-toggle {
+@media (min-width: 1100px) {
+  .dock-mobile-bar {
     display: none;
+  }
+}
+
+/* ==========================================================================
+   6. MOBILE & TABLET FULL ADAPTIVE LAYOUT (<= 1099px / <= 768px / <= 640px)
+   1) Bottom Half-Sheet Collapsible Drawer for #dock (Zero Card Occlusion)
+   2) Single-Line Topbar with iOS Safe-Area Inset
+   3) 3-Tier Zero-Overlap Mobile Stage + Smooth Touch 3D Tilt
+   ========================================================================== */
+@media (max-width: 1099px) {
+  /* 6.1 Mobile Bottom Half-Sheet Drawer for #dock (Hidden by Default when .dock-collapsed) */
+  #dock,
+  body:not(.immersive) #dock,
+  body:not(.immersive) #dock.visible {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 62vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    border-radius: 22px 22px 0 0 !important;
+    padding: 12px 16px calc(18px + env(safe-area-inset-bottom)) !important;
+    z-index: 85 !important;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 18%),
+      rgba(10, 15, 28, 0.94) !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    box-shadow:
+      0 -18px 46px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    transform: translateY(0) !important;
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease !important;
+  }
+
+  #dock.dock-collapsed,
+  #dock.visible.dock-collapsed,
+  body:not(.immersive) #dock.dock-collapsed,
+  body:not(.immersive) #dock.visible.dock-collapsed,
+  body.dock-collapsed #dock,
+  body.immersive #dock,
+  body.immersive #dock.visible {
+    transform: translateY(112%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Mobile Drawer Header & Close Button */
+  .dock-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #f8fafc;
+  }
+
+  .dock-mobile-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 28px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f1f5f9;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .dock-mobile-close:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.30);
+  }
+
+  .dock-mobile-close:active {
+    transform: scale(0.94);
+  }
+
+  /* Force crisp 2-column grid for all 8 rarity finish swatches inside mobile drawer */
+  #dock .finishes,
+  #dock .finish-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  #dock .finish-btn,
+  #dock .fin-btn,
+  #dock .fin-btn.finish-swatch,
+  #dock .finish-btn.finish-swatch {
+    width: 100% !important;
+    min-height: 36px !important;
+    padding: 6px 8px !important;
+    gap: 6px !important;
+    font-size: 11.5px !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #dock .swatch-chip {
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 5px !important;
+  }
+
+  /* Full-width comfortable touch sliders inside bottom drawer */
+  #dock .slider-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+
+  #dock .slider-row input[type="range"] {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: none !important;
+  }
+
+  #dock .btn-reset-params {
+    width: 100% !important;
+    padding: 9px 12px !important;
+    font-size: 12px !important;
+  }
+
+  /* Hide right-edge desktop toggle pill on <= 1099px (opened via .hero-action-bar) */
+  .dock-edge-toggle {
+    display: none !important;
+  }
+
+  /* 6.2 Three-Tier Zero-Overlap Mobile / Tablet Stage */
+  .cards-stage,
+  .cards-stage.has-active {
+    padding: calc(56px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)) !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+
+  body:not(.immersive) .cards-stage .card-strip-wrap,
+  body:not(.immersive) .cards-stage.has-active .card-strip-wrap {
+    padding: 4px 10px 6px !important;
+    margin: 0 !important;
+    transform: none !important;
+    border-radius: 16px !important;
+    max-width: 100% !important;
+  }
+
+  .cards-stage .card-strip,
+  .cards-stage.has-active .card-strip {
+    padding: 2px 6px !important;
+  }
+
+  .cards-stage .strip-card,
+  .cards-stage.has-active .strip-card {
+    width: 46px !important;
+    height: 69px !important;
+    margin-left: -12px !important;
+  }
+
+  .cards-stage .strip-card:first-child,
+  .cards-stage.has-active .strip-card:first-child {
+    margin-left: 0 !important;
+  }
+
+  .cards-stage .hero-stage,
+  .cards-stage.has-active .hero-stage {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 4px 0 72px !important;
+    gap: 8px !important;
+  }
+
+  .cards-stage .card-slot,
+  .cards-stage.has-active .card-slot {
+    height: clamp(280px, 50vh, 430px) !important;
+    max-height: calc(100dvh - 240px) !important;
+    min-height: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    aspect-ratio: 2 / 3 !important;
+  }
+
+  .cards-stage .card-slot.focused,
+  .cards-stage.has-active .card-slot.focused {
+    height: clamp(300px, 54vh, 460px) !important;
+    max-height: calc(100dvh - 224px) !important;
+    min-height: 0 !important;
+    width: auto !important;
+    aspect-ratio: 2 / 3 !important;
+  }
+
+  /* Smooth single-finger 2.5D card tilt without hijacking page scroll */
+  #heroHolo3d {
+    touch-action: none;
+  }
+
+  .hero-nav,
+  .cards-stage.has-active .hero-nav {
+    display: inline-flex !important;
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 16px !important;
+    flex-shrink: 0;
   }
 
   .card-slot > .hero-action-bar {
-    top: calc(100% + 36px);
-    gap: 4px;
-    padding: 3px;
+    top: calc(100% + 36px) !important;
+    gap: 6px !important;
+    padding: 4px 8px !important;
+    max-width: calc(100vw - 24px);
   }
 
-  .hero-action-bar button,
-  .hero-action-bar .hero-act-btn {
-    padding: 4.5px 9px;
-    font-size: 10.5px;
+  .hero-action-bar .hero-act-btn,
+  .hero-action-bar button {
+    font-size: 11px !important;
+    padding: 6px 10px !important;
+    white-space: nowrap !important;
   }
 
-  .dock .fin-btn.finish-swatch,
-  .dock .finish-btn.finish-swatch {
-    min-height: 30px;
-    padding: 4px 7px;
-    gap: 5px;
+  /* Toast sits cleanly near bottom now that #dock is hidden off-screen by default */
+  .ui-toast {
+    bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+    font-size: 11.5px;
+    padding: 7px 14px;
   }
 
-  .swatch-chip {
-    flex: 0 0 16px;
-    width: 16px;
-    height: 16px;
-    border-radius: 5px;
-  }
-
+  /* Immersive Pure View preservation on <= 1099px */
+  body.immersive .cards-stage,
   body.immersive .cards-stage.has-active {
-    padding: 16px;
+    padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)) !important;
+    justify-content: center !important;
   }
 
+  body.immersive .cards-stage .hero-stage,
+  body.immersive .cards-stage.has-active .hero-stage {
+    padding: 0 !important;
+  }
+
+  body.immersive .cards-stage .card-slot,
   body.immersive .cards-stage.has-active .card-slot {
-    height: clamp(360px, 82vh, 660px);
-    max-height: min(calc(100vh - 48px), calc(86vw * 1.5));
+    height: clamp(340px, 78vh, 640px) !important;
+    max-height: min(calc(100dvh - 56px), calc(86vw * 1.5)) !important;
+    width: auto !important;
+    aspect-ratio: 2 / 3 !important;
+  }
+}
+
+/* 6.3 Single-Line Non-Wrapping Mobile Topbar with Notch Safe-Area (<= 768px) */
+@media (max-width: 768px) {
+  .topbar {
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .brand {
+    gap: 8px !important;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 14px !important;
+    white-space: nowrap !important;
+  }
+
+  .brand p {
+    display: none !important;
+  }
+
+  .brand-orb {
+    width: 32px !important;
+    height: 32px !important;
+    flex-shrink: 0;
+  }
+
+  .top-toolbar-pill {
+    padding: 3px !important;
+    max-width: calc(100vw - 148px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .top-toolbar-pill::-webkit-scrollbar {
+    display: none;
+  }
+
+  .top-toolbar-pill .btn {
+    white-space: nowrap !important;
+    font-size: 11px !important;
+    padding: 6px 8px !important;
+    flex-shrink: 0;
+  }
+}
+
+/* 6.4 Compact Phone Width Adjustments (<= 640px) */
+@media (max-width: 640px) {
+  #btnFoldCard {
+    display: none !important;
+  }
+
+  .deck-header {
+    display: none !important;
   }
 }
 

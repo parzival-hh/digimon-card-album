@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>数码宝贝卡册</title>
-  <meta name="description" content="数码宝贝卡册 · BT-14 6 卡 2.5D 裸眼破框镭射补充包，支持真实铝箔撕包、五彩星芒与 8 种稀有度工艺。" />
-  <meta property="og:title" content="数码宝贝卡册 · 2.5D 镭射抽卡" />
-  <meta property="og:description" content="撕开 BT-14 金属箔补充包，体验 6 张初代伙伴 2.5D 裸眼破框五彩星芒闪卡！" />
-  <meta property="og:image" content="assets/pack-cover.webp" />
-
+  <meta name="description" content="数码宝贝 BT-14 补充包 2.5D 全息镭射拆包卡册 · 6 张 2K 五层拆分闪卡，支持裸眼 2.5D 破框、8 种收藏工艺与 3D 金属箔撕包体验。" />
+  <meta property="og:title" content="数码宝贝卡册 · Digimon BT-14 2.5D 镭射拆包" />
+  <meta property="og:description" content="6 张 2K 五层拆分全息闪卡 · 单共享 WebGL 2.5D 破框与五彩星芒 · 移动端与桌面端全适配。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://parzival-hh.github.io/digimon-card-album/docs/hero.jpg" />
 <link rel="icon" type="image/png" href="assets/taichi-avatar.png?v=1" />
 <style>
   :root {
@@ -1241,7 +1241,7 @@
 <link rel="stylesheet" href="css/pack-realism.css?v=13" />
 <link rel="stylesheet" href="css/skill-callout.css?v=1" />
 <link rel="stylesheet" href="css/ui-polish.css?v=1" />
-<link rel="stylesheet" href="css/flagship-ui.css?v=1" />
+<link rel="stylesheet" href="css/flagship-ui.css?v=2" />
 </head>
 <body>
 
@@ -1293,11 +1293,11 @@
         <div class="pack-crimp-top" aria-hidden="true"></div>
         <span class="pack-tear-notch-l" aria-hidden="true"></span>
         <span class="pack-tear-notch-r" aria-hidden="true"></span>
-        <img src="assets/pack-cover.webp?v=3" alt="Pack Top" />
+        <img src="assets/pack-cover.webp?v=2" alt="Pack Top" />
         <div class="pack-flap-sheen" aria-hidden="true"></div>
       </div>
       <div class="pack-main">
-        <img src="assets/pack-cover.webp?v=3" alt="Digimon Booster Pack" />
+        <img src="assets/pack-cover.webp?v=2" alt="Digimon Booster Pack" />
         <div class="pack-crimp-bottom" aria-hidden="true"></div>
       </div>
       <div class="pack-volume" aria-hidden="true"></div>
@@ -1383,6 +1383,7 @@
 
 <!-- ====== BOTTOM 8-FINISH RARITY DOCK ====== -->
 <div class="dock glass-spotlight dock-collapsed" id="dock">
+  <div class="dock-mobile-bar"><span>✦ 稀有度工艺与参数</span><button type="button" class="dock-mobile-close" id="btnDockClose">完成</button></div>
   <div class="finish-row" id="finishRow">
     <button class="fin-btn finish-swatch active" data-fin="0"><span class="swatch-chip swatch-0" aria-hidden="true"></span>经典 HDR 镭射 (holo-card)</button>
     <button class="fin-btn finish-swatch" data-fin="1"><span class="swatch-chip swatch-1" aria-hidden="true"></span>金字 UR</button>
@@ -2028,11 +2029,11 @@
         id: card.id,
         bgMode: card.bgMode,
         status,
-        artTex:    loadImgTex(`${basePath}/monster.webp?v=3`, card.id, 'art', status),
-        bgTex:     loadImgTex(`${basePath}/background.webp?v=3`, card.id, 'bg', status),
-        uiTex:     loadImgTex(`${basePath}/ui.webp?v=5`, card.id, 'ui', status),
-        strTex:    loadImgTex(`${basePath}/structure.webp?v=3`, card.id, 'str', status),
-        avatarTex: loadImgTex(`${basePath}/avatar.webp?v=5`, card.id, 'avatar', status)
+        artTex:    loadImgTex(`${basePath}/monster.png?v=2`, card.id, 'art', status),
+        bgTex:     loadImgTex(`${basePath}/background.jpg?v=2`, card.id, 'bg', status),
+        uiTex:     loadImgTex(`${basePath}/ui.png?v=4`, card.id, 'ui', status),
+        strTex:    loadImgTex(`${basePath}/structure.png?v=2`, card.id, 'str', status),
+        avatarTex: loadImgTex(`${basePath}/avatar.png?v=4`, card.id, 'avatar', status)
       });
     });
 
@@ -2346,6 +2347,7 @@
   const btnNextCard = document.getElementById('btnNextCard');
 
   const dock = document.getElementById('dock');
+  const btnDockClose = document.getElementById('btnDockClose');
   const btnSfx = document.getElementById('btnSfx');
   const btnRepack = document.getElementById('btnRepack');
   const btnFlipCard = document.getElementById('btnFlipCard');
@@ -2448,7 +2450,7 @@
 
     const faceImg = document.createElement('img');
     faceImg.className = 'deck-face-img';
-    faceImg.src = `cards/${card.id}/source.webp?v=3`;
+    faceImg.src = `cards/${card.id}/source.png?v=2`;
     faceImg.alt = card.fullName;
     faceImg.draggable = false;
     faceImg.decoding = 'async';
@@ -2516,7 +2518,7 @@
   PACK_CARDS.forEach(card => {
     const preloadImg = new Image();
     preloadImg.decoding = 'async';
-    preloadImg.src = `cards/${card.id}/source.webp?v=3`;
+    preloadImg.src = `cards/${card.id}/source.png?v=2`;
     if (typeof preloadImg.decode === 'function') {
       preloadImg.decode().catch(() => {});
     }
@@ -2606,7 +2608,7 @@
       heroFallbackImg.onerror = () => {
         heroFallback.classList.remove('has-source');
       };
-      heroFallbackImg.src = `cards/${card.id}/source.webp?v=3`;
+      heroFallbackImg.src = `cards/${card.id}/source.png?v=2`;
       heroFallbackImg.alt = card.fullName;
     }
   }
@@ -2719,7 +2721,7 @@
     el.style.setProperty('--flight-accent', card.accentHex);
     el.style.setProperty('--flight-accent-rgb', card.accentRgb);
     if (persistentFlightImg) {
-      const nextSrc = `cards/${card.id}/source.webp?v=3`;
+      const nextSrc = `cards/${card.id}/source.png?v=2`;
       if (persistentFlightImg.dataset.cardId !== card.id) {
         persistentFlightImg.dataset.cardId = card.id;
         persistentFlightImg.src = nextSrc;
@@ -2821,6 +2823,24 @@
   }
   syncDeckCount();
 
+  function isDesktopHoverCapable() {
+    return window.innerWidth >= 1100 && (!window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  }
+
+  function collapseDockSafely() {
+    if (window.DIGIMON_FLAGSHIP_UX && typeof window.DIGIMON_FLAGSHIP_UX.setDockCollapsed === 'function') {
+      window.DIGIMON_FLAGSHIP_UX.setDockCollapsed(true);
+    } else if (dock) {
+      dock.classList.add('dock-collapsed');
+    }
+  }
+
+  if (btnDockClose) {
+    btnDockClose.addEventListener('click', () => {
+      collapseDockSafely();
+    });
+  }
+
   function foldToIdle(options = {}) {
     const returningIdx = activeIndex;
     const midFlightRect = activeFlightEl ? activeFlightEl.getBoundingClientRect() : null;
@@ -2857,6 +2877,7 @@
     }
     heroAura.classList.remove('visible');
     dock.classList.remove('visible');
+    collapseDockSafely();
     btnFlipCard.style.display = 'none';
     btnFoldCard.style.display = 'none';
     heroFocused = false;
@@ -2967,7 +2988,7 @@
       sharedGl.setActiveCard(card.id);
     }
     if (origCompareImg) {
-      origCompareImg.src = `cards/${card.id}/source.webp?v=3`;
+      origCompareImg.src = `cards/${card.id}/source.png?v=2`;
     }
     syncSkillCalloutCard(card.id);
     syncHeroFallback();
@@ -3480,6 +3501,7 @@
 
     // Stay in waiting state briefly while 6 standing cards appear, then auto-draw card #1
     unlockedCards.clear();
+    collapseDockSafely();
     foldToIdle({ instant: true });
 
     clearTimeout(openPackTimer);
@@ -3636,8 +3658,8 @@
   // =========================================================
   // 7. HERO CARD 2.5D INTERACTION + 8 RARITY FINISH CONTROLS
   // =========================================================
-  heroSlot.addEventListener('pointerenter', () => {
-    if (activeIndex < 0) return;
+  heroSlot.addEventListener('pointerenter', e => {
+    if (activeIndex < 0 || e.pointerType === 'touch') return;
     hero.hover = true;
     hero.hasPrevPtr = false;
   });
@@ -3646,7 +3668,7 @@
     hero.hasPrevPtr = false;
   });
   heroSlot.addEventListener('pointermove', e => {
-    if (activeIndex < 0) return;
+    if (activeIndex < 0 || e.pointerType === 'touch') return;
     if (e.target && e.target.closest && e.target.closest('#heroActionBar')) {
       hero.hover = false;
       hero.hasPrevPtr = false;
@@ -3674,6 +3696,53 @@
     hero.tx = nx;
     hero.ty = ny;
   });
+
+  // Smooth touch-drag 2.5D tilt & pop-out on mobile without iOS sticky hover
+  function updateHeroFromTouch(touch, isMove) {
+    const r = heroHolo3d.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const nx = Math.max(-1, Math.min(1, ((touch.clientX - r.left) / r.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((touch.clientY - r.top) / r.height) * 2 - 1));
+    const now = performance.now();
+    if (isMove && hero.hasPrevPtr) {
+      const dtSec = Math.max(0.004, (now - hero.lastMoveTs) * 0.001);
+      const dist = Math.hypot(nx - hero.prevNx, ny - hero.prevNy);
+      if (dist > 0.002) {
+        const speed = dist / dtSec;
+        hero.vel = Math.min(2.6, Math.max(hero.vel, speed * 0.42) + dist * 1.45);
+        hero.activeHold = 1.0;
+        hero.surge = Math.max(hero.surge, Math.min(0.62, Math.hypot(nx, ny) * 0.36 + dist * 1.2));
+      }
+    } else {
+      hero.activeHold = Math.max(hero.activeHold, 0.55);
+    }
+    hero.hover = true;
+    hero.prevNx = nx;
+    hero.prevNy = ny;
+    hero.hasPrevPtr = true;
+    hero.lastMoveTs = now;
+    hero.tx = nx;
+    hero.ty = ny;
+  }
+  function resetHeroTouch() {
+    hero.hover = false;
+    hero.hasPrevPtr = false;
+    hero.tx = 0;
+    hero.ty = 0;
+    hero.vel = 0;
+    hero.activeHold = 0;
+  }
+  heroHolo3d.addEventListener('touchstart', e => {
+    if (activeIndex < 0 || !e.touches || e.touches.length !== 1) return;
+    updateHeroFromTouch(e.touches[0], false);
+  }, { passive: true });
+  heroHolo3d.addEventListener('touchmove', e => {
+    if (activeIndex < 0 || !e.touches || e.touches.length !== 1) return;
+    e.preventDefault();
+    updateHeroFromTouch(e.touches[0], true);
+  }, { passive: false });
+  heroHolo3d.addEventListener('touchend', resetHeroTouch, { passive: true });
+  heroHolo3d.addEventListener('touchcancel', resetHeroTouch, { passive: true });
   heroSlot.addEventListener('click', e => {
     if (activeIndex < 0) return;
     if (e.target && e.target.closest && e.target.closest('#heroActionBar')) return;
@@ -3865,7 +3934,7 @@
     const targetFlip = hero.flipped ? 180 : 0;
     hero.flipAng += (targetFlip - hero.flipAng) * (1 - Math.exp(-dt * 6.5));
 
-    const targetUiExpand = (isPackOpen && activeIndex >= 0 && hero.hover && !hero.flipped && !isFlightActive) ? 1.0 : 0.0;
+    const targetUiExpand = (isDesktopHoverCapable() && isPackOpen && activeIndex >= 0 && hero.hover && !hero.flipped && !isFlightActive) ? 1.0 : 0.0;
     const uiExpandRate = targetUiExpand > hero.uiExpand ? 8.5 : 6.5;
     hero.uiExpand += (targetUiExpand - hero.uiExpand) * (1 - Math.exp(-dt * uiExpandRate));
     if (hero.uiExpand < 0.0005 && targetUiExpand === 0.0) {
