@@ -2029,11 +2029,11 @@
         id: card.id,
         bgMode: card.bgMode,
         status,
-        artTex:    loadImgTex(`${basePath}/monster.png?v=2`, card.id, 'art', status),
-        bgTex:     loadImgTex(`${basePath}/background.jpg?v=2`, card.id, 'bg', status),
-        uiTex:     loadImgTex(`${basePath}/ui.png?v=4`, card.id, 'ui', status),
-        strTex:    loadImgTex(`${basePath}/structure.png?v=2`, card.id, 'str', status),
-        avatarTex: loadImgTex(`${basePath}/avatar.png?v=4`, card.id, 'avatar', status)
+        artTex:    loadImgTex(`${basePath}/monster.webp?v=3`, card.id, 'art', status),
+        bgTex:     loadImgTex(`${basePath}/background.webp?v=3`, card.id, 'bg', status),
+        uiTex:     loadImgTex(`${basePath}/ui.webp?v=5`, card.id, 'ui', status),
+        strTex:    loadImgTex(`${basePath}/structure.webp?v=3`, card.id, 'str', status),
+        avatarTex: loadImgTex(`${basePath}/avatar.webp?v=5`, card.id, 'avatar', status)
       });
     });
 
@@ -2450,7 +2450,7 @@
 
     const faceImg = document.createElement('img');
     faceImg.className = 'deck-face-img';
-    faceImg.src = `cards/${card.id}/source.png?v=2`;
+    faceImg.src = `cards/${card.id}/source.webp?v=3`;
     faceImg.alt = card.fullName;
     faceImg.draggable = false;
     faceImg.decoding = 'async';
@@ -2518,7 +2518,7 @@
   PACK_CARDS.forEach(card => {
     const preloadImg = new Image();
     preloadImg.decoding = 'async';
-    preloadImg.src = `cards/${card.id}/source.png?v=2`;
+    preloadImg.src = `cards/${card.id}/source.webp?v=3`;
     if (typeof preloadImg.decode === 'function') {
       preloadImg.decode().catch(() => {});
     }
@@ -2608,7 +2608,7 @@
       heroFallbackImg.onerror = () => {
         heroFallback.classList.remove('has-source');
       };
-      heroFallbackImg.src = `cards/${card.id}/source.png?v=2`;
+      heroFallbackImg.src = `cards/${card.id}/source.webp?v=3`;
       heroFallbackImg.alt = card.fullName;
     }
   }
@@ -2721,7 +2721,7 @@
     el.style.setProperty('--flight-accent', card.accentHex);
     el.style.setProperty('--flight-accent-rgb', card.accentRgb);
     if (persistentFlightImg) {
-      const nextSrc = `cards/${card.id}/source.png?v=2`;
+      const nextSrc = `cards/${card.id}/source.webp?v=3`;
       if (persistentFlightImg.dataset.cardId !== card.id) {
         persistentFlightImg.dataset.cardId = card.id;
         persistentFlightImg.src = nextSrc;
@@ -2988,7 +2988,7 @@
       sharedGl.setActiveCard(card.id);
     }
     if (origCompareImg) {
-      origCompareImg.src = `cards/${card.id}/source.png?v=2`;
+      origCompareImg.src = `cards/${card.id}/source.webp?v=3`;
     }
     syncSkillCalloutCard(card.id);
     syncHeroFallback();
