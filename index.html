@@ -1238,10 +1238,21 @@
     animation: none;
   }
 </style>
-<link rel="stylesheet" href="css/pack-realism.css?v=10" />
+<link rel="stylesheet" href="css/pack-realism.css?v=11" />
 </head>
 <body>
 
+<div class="digital-bg" aria-hidden="true">
+  <div class="digital-aurora"></div>
+  <div class="digital-grid-floor"></div>
+  <div class="digital-crest-rings">
+    <span class="crest-ring ring-outer"></span>
+    <span class="crest-ring ring-mid"></span>
+    <span class="crest-ring ring-inner"></span>
+  </div>
+  <canvas id="digitalBgCanvas"></canvas>
+  <div class="digital-vignette"></div>
+</div>
 <canvas id="burstCanvas"></canvas>
 <div class="draw-flight-layer" id="drawFlightLayer" aria-hidden="true"></div>
 <div class="hero-aura" id="heroAura"></div>
@@ -1381,6 +1392,7 @@
 <script src="js/star-sparkle.js?v=6"></script>
 <script src="js/card-sfx.js?v=1"></script>
 <script src="js/tex-optimizer.js?v=1"></script>
+<script src="js/digital-bg.js?v=1"></script>
 <script>
 (() => {
   // =========================================================

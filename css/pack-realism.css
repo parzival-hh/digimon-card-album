@@ -1958,3 +1958,317 @@ body.immersive .cards-stage.has-active .card-slot.focused {
     aspect-ratio: 2 / 3;
   }
 }
+
+/* ==========================================================================
+   PART 7: DIGITAL WORLD AMBIENT BACKGROUND (z-index: 0, pointer-events: none)
+   Deep Digital Night Sky + Breathing Aurora + 3D Horizon Grid + Crest Rings
+   ========================================================================== */
+.digital-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background:
+    radial-gradient(ellipse 84% 58% at 50% 24%, rgba(18, 42, 82, 0.54) 0%, rgba(10, 20, 40, 0.24) 48%, transparent 78%),
+    radial-gradient(ellipse 76% 48% at 50% 100%, rgba(14, 52, 92, 0.36) 0%, transparent 72%),
+    radial-gradient(circle at 50% 42%, #0a1428 0%, #081022 52%, #060b18 100%);
+}
+
+/* 7.1 Twin Soft Flowing Nebula Auroras (Deep Cyan + Dynamic Active-Card Accent) */
+.digital-aurora {
+  position: absolute;
+  inset: -14%;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+.digital-aurora::before,
+.digital-aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Nebula 1: Deep Digital Cyan-Blue Aurora */
+.digital-aurora::before {
+  background:
+    radial-gradient(
+      ellipse 48% 40% at 28% 28%,
+      rgba(14, 165, 233, 0.21) 0%,
+      rgba(30, 64, 175, 0.14) 38%,
+      rgba(56, 189, 248, 0.05) 64%,
+      transparent 82%
+    );
+  filter: blur(42px);
+  animation: digitalAuroraCyan 20s ease-in-out infinite alternate;
+}
+
+/* Nebula 2: Dynamic Accent Aurora synced to current Digimon --card-accent-rgb */
+.digital-aurora::after {
+  background:
+    radial-gradient(
+      ellipse 50% 42% at 72% 66%,
+      rgba(var(--card-accent-rgb, 245, 196, 81), 0.16) 0%,
+      rgba(var(--card-accent-rgb, 245, 196, 81), 0.07) 42%,
+      rgba(99, 102, 241, 0.05) 66%,
+      transparent 84%
+    );
+  filter: blur(48px);
+  transition: background 0.9s ease;
+  animation: digitalAuroraAccent 25s ease-in-out infinite alternate;
+}
+
+@keyframes digitalAuroraCyan {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(-3%, -2%, 0) scale(1.00);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translate3d(3%, 2.5%, 0) scale(1.07);
+  }
+  100% {
+    opacity: 0.80;
+    transform: translate3d(-1.5%, 4%, 0) scale(1.03);
+  }
+}
+
+@keyframes digitalAuroraAccent {
+  0% {
+    opacity: 0.68;
+    transform: translate3d(2.5%, 2%, 0) scale(1.00);
+  }
+  50% {
+    opacity: 0.98;
+    transform: translate3d(-3.5%, -2.5%, 0) scale(1.08);
+  }
+  100% {
+    opacity: 0.76;
+    transform: translate3d(1.5%, -3.5%, 0) scale(1.04);
+  }
+}
+
+/* 7.2 Classic Digital World 3D Perspective Tech Grid Horizon */
+.digital-grid-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46vh;
+  min-height: 250px;
+  max-height: 450px;
+  z-index: 2;
+  perspective: 620px;
+  perspective-origin: 50% 0%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.18) 20%,
+    rgba(0, 0, 0, 0.78) 54%,
+    rgba(0, 0, 0, 0.94) 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.18) 20%,
+    rgba(0, 0, 0, 0.78) 54%,
+    rgba(0, 0, 0, 0.94) 86%,
+    transparent 100%
+  );
+  transition: opacity 0.55s ease;
+}
+
+.digital-grid-floor::before {
+  content: "";
+  position: absolute;
+  left: -45%;
+  right: -45%;
+  top: -8%;
+  height: 230%;
+  transform-origin: 50% 0%;
+  transform: rotateX(68deg);
+  background-image:
+    linear-gradient(90deg, rgba(56, 189, 248, 0.19) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(56, 189, 248, 0.17) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 196, 81, 0.12) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(245, 196, 81, 0.10) 1px, transparent 1px);
+  background-size: 56px 56px, 56px 56px, 168px 168px, 168px 168px;
+  background-position: center 0px;
+  will-change: background-position;
+  animation: digitalGridScroll 22s linear infinite;
+}
+
+/* Soft luminous cyan-gold horizon rim line where the 3D floor dissolves into space */
+.digital-grid-floor::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 16%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.24) 26%,
+    rgba(245, 196, 81, 0.28) 50%,
+    rgba(56, 189, 248, 0.24) 74%,
+    transparent 100%
+  );
+  filter: blur(2px);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+@keyframes digitalGridScroll {
+  from { background-position: center 0px; }
+  to   { background-position: center 168px; }
+}
+
+/* 7.3 Center-Back Three-Layer Subtle Concentric Digital Crest Rings */
+.digital-crest-rings {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(80vmin, 760px);
+  height: min(80vmin, 760px);
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+.digital-crest-rings .crest-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.digital-crest-rings .ring-outer {
+  width: 100%;
+  height: 100%;
+  border: 1px dashed rgba(56, 189, 248, 0.14);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.04);
+  animation: digitalRingCW 60s linear infinite;
+}
+
+.digital-crest-rings .ring-outer::before,
+.digital-crest-rings .ring-outer::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(125, 211, 252, 0.55);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+}
+
+.digital-crest-rings .ring-outer::before {
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.digital-crest-rings .ring-outer::after {
+  bottom: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(253, 224, 71, 0.48);
+  box-shadow: 0 0 10px rgba(245, 196, 81, 0.58);
+}
+
+.digital-crest-rings .ring-mid {
+  width: 74%;
+  height: 74%;
+  border: 1px solid rgba(245, 196, 81, 0.11);
+  border-top-color: rgba(56, 189, 248, 0.28);
+  border-bottom-color: rgba(var(--card-accent-rgb, 245, 196, 81), 0.24);
+  box-shadow:
+    0 0 24px rgba(56, 189, 248, 0.05),
+    inset 0 0 24px rgba(245, 196, 81, 0.035);
+  animation: digitalRingCCW 40s linear infinite;
+}
+
+.digital-crest-rings .ring-inner {
+  width: 50%;
+  height: 50%;
+  border: 1px dashed rgba(var(--card-accent-rgb, 245, 196, 81), 0.14);
+  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.04);
+  animation: digitalRingCW 48s linear infinite;
+}
+
+@keyframes digitalRingCW {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes digitalRingCCW {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to   { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+/* 7.4 Fullscreen Digital Data Cubes & Floating Particles Canvas */
+#digitalBgCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* 7.5 Subtle Edge Vignette Focusing Attention on Pack & 2.5D Hero Card */
+.digital-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 70% at 50% 50%,
+    transparent 46%,
+    rgba(4, 7, 15, 0.34) 78%,
+    rgba(2, 4, 10, 0.68) 100%
+  );
+}
+
+/* 7.6 Immersive Mode & 60fps Card-Flight Performance Preservation */
+body.immersive .digital-aurora {
+  opacity: 0.90;
+}
+
+body.immersive .digital-grid-floor {
+  opacity: 0.36;
+}
+
+body.immersive .digital-crest-rings {
+  opacity: 0.40;
+}
+
+body.is-card-flying .digital-aurora::before,
+body.is-card-flying .digital-aurora::after,
+body.is-card-flying .digital-grid-floor::before,
+body.is-card-flying .digital-crest-rings .crest-ring {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digital-aurora::before,
+  .digital-aurora::after,
+  .digital-grid-floor::before,
+  .digital-crest-rings .crest-ring {
+    animation: none;
+  }
+}
