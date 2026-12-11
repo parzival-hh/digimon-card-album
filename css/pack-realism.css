@@ -1,0 +1,1518 @@
+/* ==========================================================================
+   DIGIMON TCG BT-14 · PHYSICAL METALLIC FOIL BOOSTER PACK REALISM
+   + ULTRA-COMPACT TOP 6-CARD DECK & BREATHING HERO STAGE LAYOUT
+   ========================================================================== */
+
+/* ==========================================================================
+   PART 1: PHYSICAL FOIL BOOSTER PACK (3D VOLUME, CRIMP, TEAR & SILVER POUCH)
+   ========================================================================== */
+
+.pack-3d-wrap {
+  perspective: 1250px;
+}
+
+.pack-body {
+  --mx: 50;
+  --my: 50;
+  --pack-deg: 125deg;
+  --tear: 0;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.14s cubic-bezier(.22, 1, .36, 1);
+  /* Heavy multi-layered physical contact + ambient grounded drop shadow */
+  filter:
+    drop-shadow(0 12px 18px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 32px 54px rgba(0, 0, 0, 0.84))
+    drop-shadow(0 0 28px rgba(56, 189, 248, 0.12));
+}
+
+.pack-body.is-dragging {
+  transition: transform 0.06s linear;
+}
+
+/* --------------------------------------------------------------------------
+   1.1  3D Edge Thickness & Solid Backplate Shadow (.pack-edge-depth)
+   -------------------------------------------------------------------------- */
+.pack-edge-depth {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform: translateZ(-7px);
+  transform-style: preserve-3d;
+  background: linear-gradient(
+    90deg,
+    #1e293b 0%,
+    #070b14 10%,
+    #04070e 90%,
+    #1e293b 100%
+  );
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    100% calc(100% - 4.5px),
+    98.4375% 100%, 96.875% calc(100% - 4.5px),
+    95.3125% 100%, 93.75% calc(100% - 4.5px),
+    92.1875% 100%, 90.625% calc(100% - 4.5px),
+    89.0625% 100%, 87.5% calc(100% - 4.5px),
+    85.9375% 100%, 84.375% calc(100% - 4.5px),
+    82.8125% 100%, 81.25% calc(100% - 4.5px),
+    79.6875% 100%, 78.125% calc(100% - 4.5px),
+    76.5625% 100%, 75% calc(100% - 4.5px),
+    73.4375% 100%, 71.875% calc(100% - 4.5px),
+    70.3125% 100%, 68.75% calc(100% - 4.5px),
+    67.1875% 100%, 65.625% calc(100% - 4.5px),
+    64.0625% 100%, 62.5% calc(100% - 4.5px),
+    60.9375% 100%, 59.375% calc(100% - 4.5px),
+    57.8125% 100%, 56.25% calc(100% - 4.5px),
+    54.6875% 100%, 53.125% calc(100% - 4.5px),
+    51.5625% 100%, 50% calc(100% - 4.5px),
+    48.4375% 100%, 46.875% calc(100% - 4.5px),
+    45.3125% 100%, 43.75% calc(100% - 4.5px),
+    42.1875% 100%, 40.625% calc(100% - 4.5px),
+    39.0625% 100%, 37.5% calc(100% - 4.5px),
+    35.9375% 100%, 34.375% calc(100% - 4.5px),
+    32.8125% 100%, 31.25% calc(100% - 4.5px),
+    29.6875% 100%, 28.125% calc(100% - 4.5px),
+    26.5625% 100%, 25% calc(100% - 4.5px),
+    23.4375% 100%, 21.875% calc(100% - 4.5px),
+    20.3125% 100%, 18.75% calc(100% - 4.5px),
+    17.1875% 100%, 15.625% calc(100% - 4.5px),
+    14.0625% 100%, 12.5% calc(100% - 4.5px),
+    10.9375% 100%, 9.375% calc(100% - 4.5px),
+    7.8125% 100%, 6.25% calc(100% - 4.5px),
+    4.6875% 100%, 3.125% calc(100% - 4.5px),
+    1.5625% 100%, 0% calc(100% - 4.5px)
+  );
+  box-shadow:
+    -2px 0 0 rgba(248, 250, 252, 0.22),
+    2px 0 0 rgba(245, 212, 130, 0.24),
+    0 26px 46px rgba(0, 0, 0, 0.82);
+}
+
+/* Physical metallic left/right foil thickness bevel strips */
+.pack-edge-depth::before,
+.pack-edge-depth::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  width: 3px;
+  pointer-events: none;
+}
+
+.pack-edge-depth::before {
+  left: -2px;
+  background: linear-gradient(
+    180deg,
+    rgba(241, 245, 249, 0.56) 0%,
+    rgba(148, 163, 184, 0.34) 24%,
+    rgba(254, 240, 199, 0.52) 52%,
+    rgba(100, 116, 139, 0.38) 78%,
+    rgba(226, 232, 240, 0.50) 100%
+  );
+  transform: translateZ(3px) rotateY(-58deg);
+  transform-origin: right center;
+}
+
+.pack-edge-depth::after {
+  right: -2px;
+  background: linear-gradient(
+    180deg,
+    rgba(254, 240, 199, 0.52) 0%,
+    rgba(100, 116, 139, 0.36) 26%,
+    rgba(226, 232, 240, 0.58) 54%,
+    rgba(148, 163, 184, 0.32) 80%,
+    rgba(245, 196, 81, 0.48) 100%
+  );
+  transform: translateZ(3px) rotateY(58deg);
+  transform-origin: left center;
+}
+
+/* --------------------------------------------------------------------------
+   1.2  Silver Aluminum Inner Pouch & 6 Stacked Peeking Cards
+   -------------------------------------------------------------------------- */
+.pack-inner-pouch {
+  position: absolute;
+  top: 48px;
+  left: 3px;
+  right: 3px;
+  height: 30px;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 3px 3px 0 0;
+  opacity: min(1, calc(var(--tear, 0) * 3.4));
+  overflow: visible;
+  /* Reflective brushed aluminum foil inner wall */
+  background:
+    linear-gradient(
+      90deg,
+      #475569 0%,
+      #cbd5e1 14%,
+      #f8fafc 32%,
+      #94a3b8 50%,
+      #f1f5f9 68%,
+      #cbd5e1 86%,
+      #334155 100%
+    );
+  background-size: 180% 100%;
+  background-position: calc(var(--mx, 50) * 1%) 0%;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.86);
+  border-left: 1px solid rgba(226, 232, 240, 0.55);
+  border-right: 1px solid rgba(226, 232, 240, 0.55);
+  box-shadow:
+    inset 0 8px 14px rgba(2, 6, 23, 0.78),
+    inset 0 -3px 6px rgba(255, 255, 255, 0.38),
+    0 -2px 10px rgba(226, 232, 240, 0.22);
+  transform: translateY(calc((1 - min(1, var(--tear, 0) * 1.4)) * 6px));
+  transition: opacity 0.16s ease, transform 0.24s ease;
+}
+
+/* Dark interior pocket lip shadow inside the open foil mouth */
+.pack-inner-pouch::before {
+  content: "";
+  position: absolute;
+  inset: 3px 5px 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(2, 6, 18, 0.90) 0%,
+    rgba(15, 23, 42, 0.72) 65%,
+    rgba(51, 65, 85, 0.40) 100%
+  );
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.pack-body.tearing .pack-inner-pouch {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 6 stacked TCG cards peeking up from inside the silver foil pouch */
+.pack-cards-peek {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: 5px;
+  height: 22px;
+  z-index: 2;
+  border-radius: 5px 5px 0 0;
+  /* 6 crisp stacked card-stock top edges with alternating dark micro-seams & holo gold glints */
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(253, 224, 71, 0.42) 28%,
+      rgba(255, 255, 255, 0.65) 50%,
+      rgba(56, 189, 248, 0.38) 72%,
+      rgba(255, 255, 255, 0.16) 100%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      #f8fafc 0px,
+      #e2e8f0 1.6px,
+      #475569 1.6px,
+      #1e293b 2.7px,
+      #fde68a 2.7px,
+      #f1f5f9 3.6px
+    );
+  border-top: 1px solid rgba(255, 255, 255, 0.92);
+  border-left: 1px solid rgba(226, 232, 240, 0.72);
+  border-right: 1px solid rgba(226, 232, 240, 0.72);
+  box-shadow:
+    0 -2px 0 rgba(254, 240, 138, 0.55),
+    0 -4px 0 rgba(203, 213, 225, 0.48),
+    0 -6px 0 rgba(56, 189, 248, 0.36),
+    0 2px 10px rgba(0, 0, 0, 0.85);
+  transform: translateY(calc(12px - var(--tear, 0) * 16px));
+  transition: transform 0.12s ease-out, filter 0.32s ease;
+}
+
+/* Cards glide upward out of the freshly torn foil pouch! */
+.pack-body.tearing .pack-cards-peek {
+  transform: translateY(-30px) scale(1.03);
+  filter:
+    drop-shadow(0 -6px 14px rgba(253, 224, 71, 0.68))
+    drop-shadow(0 -2px 8px rgba(56, 189, 248, 0.55));
+  transition:
+    transform 0.54s cubic-bezier(.18, 1.18, .28, 1) 0.08s,
+    filter 0.4s ease;
+}
+
+/* --------------------------------------------------------------------------
+   1.3  Top Detachable Foil Strip (.pack-top-flap) + Top Crimp + Tear Notches
+   -------------------------------------------------------------------------- */
+.pack-top-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 0;
+  z-index: 7;
+  transform-origin: 88% 100%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  background: #0b1630;
+  /* 32 serrated foil saw-teeth on top edge + V-shaped tear notches on left & right */
+  clip-path: polygon(
+    0% 4.5px,
+    1.5625% 0px, 3.125% 4.5px,
+    4.6875% 0px, 6.25% 4.5px,
+    7.8125% 0px, 9.375% 4.5px,
+    10.9375% 0px, 12.5% 4.5px,
+    14.0625% 0px, 15.625% 4.5px,
+    17.1875% 0px, 18.75% 4.5px,
+    20.3125% 0px, 21.875% 4.5px,
+    23.4375% 0px, 25% 4.5px,
+    26.5625% 0px, 28.125% 4.5px,
+    29.6875% 0px, 31.25% 4.5px,
+    32.8125% 0px, 34.375% 4.5px,
+    35.9375% 0px, 37.5% 4.5px,
+    39.0625% 0px, 40.625% 4.5px,
+    42.1875% 0px, 43.75% 4.5px,
+    45.3125% 0px, 46.875% 4.5px,
+    48.4375% 0px, 50% 4.5px,
+    51.5625% 0px, 53.125% 4.5px,
+    54.6875% 0px, 56.25% 4.5px,
+    57.8125% 0px, 59.375% 4.5px,
+    60.9375% 0px, 62.5% 4.5px,
+    64.0625% 0px, 65.625% 4.5px,
+    67.1875% 0px, 68.75% 4.5px,
+    70.3125% 0px, 71.875% 4.5px,
+    73.4375% 0px, 75% 4.5px,
+    76.5625% 0px, 78.125% 4.5px,
+    79.6875% 0px, 81.25% 4.5px,
+    82.8125% 0px, 84.375% 4.5px,
+    85.9375% 0px, 87.5% 4.5px,
+    89.0625% 0px, 90.625% 4.5px,
+    92.1875% 0px, 93.75% 4.5px,
+    95.3125% 0px, 96.875% 4.5px,
+    98.4375% 0px, 100% 4.5px,
+    100% 51px, calc(100% - 7px) 57px, 100% 63px,
+    100% 100%, 0% 100%,
+    0% 63px, 7px 57px, 0% 51px
+  );
+  /* Continuous peel-up transform driven by --tear (0 -> 1) */
+  transform:
+    translate3d(
+      calc(var(--tear, 0) * 26px),
+      calc(var(--tear, 0) * -18px),
+      calc(var(--tear, 0) * 26px)
+    )
+    rotateZ(calc(var(--tear, 0) * 11deg))
+    rotateX(calc(var(--tear, 0) * -22deg))
+    rotateY(calc(var(--tear, 0) * 14deg));
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 245, 215, 0.36),
+    inset -1.5px 0 0 rgba(186, 230, 253, 0.30);
+  transition: transform 0.32s cubic-bezier(.22, 1, .36, 1), opacity 0.45s ease;
+}
+
+.pack-body.is-dragging .pack-top-flap {
+  transition: transform 0.05s linear;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.72));
+}
+
+.pack-top-flap img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3.15;
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.105);
+  transform-origin: center center;
+  display: block;
+  pointer-events: none;
+}
+
+/* Parabolic curl-and-fly-off when pack tear threshold is crossed */
+.pack-body.tearing .pack-top-flap {
+  animation: packFlapTearAway 0.78s cubic-bezier(.20, .86, .30, 1) forwards;
+}
+
+@keyframes packFlapTearAway {
+  0% {
+    opacity: 1;
+    transform:
+      translate3d(
+        calc(var(--tear, 0.78) * 26px),
+        calc(var(--tear, 0.78) * -18px),
+        calc(var(--tear, 0.78) * 26px)
+      )
+      rotateZ(calc(var(--tear, 0.78) * 11deg))
+      rotateX(calc(var(--tear, 0.78) * -22deg))
+      rotateY(calc(var(--tear, 0.78) * 14deg));
+  }
+  36% {
+    opacity: 1;
+    transform:
+      translate3d(68px, -54px, 54px)
+      rotateZ(22deg)
+      rotateX(-42deg)
+      rotateY(24deg)
+      scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform:
+      translate3d(172px, -124px, 76px)
+      rotateZ(44deg)
+      rotateX(-68deg)
+      rotateY(38deg)
+      scale(0.90);
+  }
+}
+
+/* Top & Bottom Metallic Heat-Sealed Crimps (.pack-crimp-top & .pack-crimp-bottom) */
+.pack-crimp-top,
+.pack-crimp-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  z-index: 4;
+  pointer-events: none;
+  background-image:
+    /* Fine vertical mechanical heat-press grooves */
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.34) 0px,
+      rgba(255, 255, 255, 0.34) 1px,
+      rgba(253, 230, 168, 0.16) 1px,
+      rgba(253, 230, 168, 0.16) 2px,
+      rgba(12, 18, 34, 0.48) 2px,
+      rgba(12, 18, 34, 0.48) 3.5px,
+      rgba(148, 163, 184, 0.20) 3.5px,
+      rgba(148, 163, 184, 0.20) 4px
+    ),
+    /* Subtle horizontal knurled foil micro-ribs */
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0px,
+      rgba(255, 255, 255, 0.12) 1px,
+      rgba(0, 0, 0, 0.14) 1px,
+      rgba(0, 0, 0, 0.14) 3px
+    ),
+    /* Champagne-silver metallic sheen gliding subtly with cursor --mx */
+    linear-gradient(
+      90deg,
+      rgba(30, 41, 59, 0.86) 0%,
+      rgba(203, 213, 225, 0.72) 18%,
+      rgba(254, 243, 199, 0.80) 36%,
+      rgba(148, 163, 184, 0.68) 52%,
+      rgba(186, 230, 253, 0.72) 70%,
+      rgba(245, 208, 128, 0.76) 84%,
+      rgba(30, 41, 59, 0.86) 100%
+    );
+  background-size: 100% 100%, 100% 100%, 190% 100%;
+  background-position: 0 0, 0 0, calc(var(--mx, 50) * 1%) 0%;
+}
+
+.pack-crimp-top {
+  top: 0;
+  box-shadow:
+    inset 0 5px 6px rgba(255, 255, 255, 0.30),
+    inset 0 -2px 3px rgba(2, 6, 23, 0.76),
+    0 1px 0 rgba(255, 248, 220, 0.34),
+    0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.pack-crimp-bottom {
+  bottom: 0;
+  box-shadow:
+    inset 0 -5px 6px rgba(255, 255, 255, 0.24),
+    inset 0 2px 3px rgba(2, 6, 23, 0.78),
+    0 -1px 0 rgba(255, 248, 220, 0.34),
+    0 -4px 10px rgba(0, 0, 0, 0.50);
+}
+
+/* V-shaped physical foil tear notches with metallic cut-edge glints */
+.pack-tear-notch-l,
+.pack-tear-notch-r {
+  position: absolute;
+  bottom: 1px;
+  width: 11px;
+  height: 12px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.pack-tear-notch-l {
+  left: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(253, 224, 71, 0.72) 50%,
+    rgba(186, 230, 253, 0.65) 100%
+  );
+  clip-path: polygon(0 0, 2.5px 0, 9.5px 6px, 2.5px 12px, 0 12px);
+  filter: drop-shadow(0 0 3px rgba(253, 224, 71, 0.50));
+}
+
+.pack-tear-notch-r {
+  right: 0;
+  background: linear-gradient(
+    225deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(253, 224, 71, 0.72) 50%,
+    rgba(186, 230, 253, 0.65) 100%
+  );
+  clip-path: polygon(100% 0, calc(100% - 2.5px) 0, calc(100% - 9.5px) 6px, calc(100% - 2.5px) 12px, 100% 12px);
+  filter: drop-shadow(0 0 3px rgba(253, 224, 71, 0.50));
+}
+
+/* Dynamic brushed sheen & matching volume contour on the detachable top flap */
+.pack-flap-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    /* Side AO continuity with .pack-volume */
+    linear-gradient(
+      90deg,
+      rgba(2, 6, 18, 0.54) 0%,
+      rgba(2, 6, 18, 0.14) 9%,
+      rgba(255, 255, 255, 0.12) 15%,
+      transparent 28%,
+      transparent 72%,
+      rgba(255, 255, 255, 0.12) 85%,
+      rgba(2, 6, 18, 0.14) 91%,
+      rgba(2, 6, 18, 0.54) 100%
+    ),
+    /* Directional metallic glint responding to --mx & --tear */
+    linear-gradient(
+      var(--pack-deg, 125deg),
+      transparent 24%,
+      rgba(186, 230, 253, 0.16) 40%,
+      rgba(255, 252, 235, 0.34) 50%,
+      rgba(253, 224, 71, 0.16) 60%,
+      transparent 76%
+    );
+  background-size: 100% 100%, 220% 220%;
+  background-position: 0 0, calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%);
+  mix-blend-mode: screen;
+  opacity: calc(0.46 + var(--tear, 0) * 0.38);
+}
+
+/* --------------------------------------------------------------------------
+   1.4  Main Lower Booster Pouch (.pack-main) with Bottom Serrated Teeth
+   -------------------------------------------------------------------------- */
+.pack-main {
+  position: absolute;
+  top: 64px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  overflow: hidden;
+  border-radius: 0;
+  background: #0a1428;
+  /* 32 serrated foil saw-teeth along the bottom heat-sealed edge */
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    100% calc(100% - 4.5px),
+    98.4375% 100%, 96.875% calc(100% - 4.5px),
+    95.3125% 100%, 93.75% calc(100% - 4.5px),
+    92.1875% 100%, 90.625% calc(100% - 4.5px),
+    89.0625% 100%, 87.5% calc(100% - 4.5px),
+    85.9375% 100%, 84.375% calc(100% - 4.5px),
+    82.8125% 100%, 81.25% calc(100% - 4.5px),
+    79.6875% 100%, 78.125% calc(100% - 4.5px),
+    76.5625% 100%, 75% calc(100% - 4.5px),
+    73.4375% 100%, 71.875% calc(100% - 4.5px),
+    70.3125% 100%, 68.75% calc(100% - 4.5px),
+    67.1875% 100%, 65.625% calc(100% - 4.5px),
+    64.0625% 100%, 62.5% calc(100% - 4.5px),
+    60.9375% 100%, 59.375% calc(100% - 4.5px),
+    57.8125% 100%, 56.25% calc(100% - 4.5px),
+    54.6875% 100%, 53.125% calc(100% - 4.5px),
+    51.5625% 100%, 50% calc(100% - 4.5px),
+    48.4375% 100%, 46.875% calc(100% - 4.5px),
+    45.3125% 100%, 43.75% calc(100% - 4.5px),
+    42.1875% 100%, 40.625% calc(100% - 4.5px),
+    39.0625% 100%, 37.5% calc(100% - 4.5px),
+    35.9375% 100%, 34.375% calc(100% - 4.5px),
+    32.8125% 100%, 31.25% calc(100% - 4.5px),
+    29.6875% 100%, 28.125% calc(100% - 4.5px),
+    26.5625% 100%, 25% calc(100% - 4.5px),
+    23.4375% 100%, 21.875% calc(100% - 4.5px),
+    20.3125% 100%, 18.75% calc(100% - 4.5px),
+    17.1875% 100%, 15.625% calc(100% - 4.5px),
+    14.0625% 100%, 12.5% calc(100% - 4.5px),
+    10.9375% 100%, 9.375% calc(100% - 4.5px),
+    7.8125% 100%, 6.25% calc(100% - 4.5px),
+    4.6875% 100%, 3.125% calc(100% - 4.5px),
+    1.5625% 100%, 0% calc(100% - 4.5px)
+  );
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 245, 215, 0.34),
+    inset -1.5px 0 0 rgba(186, 230, 253, 0.28);
+}
+
+.pack-main img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3.15;
+  margin-top: -64px;
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.105);
+  transform-origin: center center;
+  display: block;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   1.5  3D Puffed Pillow Volume Lighting & Foil Creases (.pack-volume)
+   -------------------------------------------------------------------------- */
+.pack-volume {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  pointer-events: none;
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    100% calc(100% - 4.5px),
+    98.4375% 100%, 96.875% calc(100% - 4.5px),
+    95.3125% 100%, 93.75% calc(100% - 4.5px),
+    92.1875% 100%, 90.625% calc(100% - 4.5px),
+    89.0625% 100%, 87.5% calc(100% - 4.5px),
+    85.9375% 100%, 84.375% calc(100% - 4.5px),
+    82.8125% 100%, 81.25% calc(100% - 4.5px),
+    79.6875% 100%, 78.125% calc(100% - 4.5px),
+    76.5625% 100%, 75% calc(100% - 4.5px),
+    73.4375% 100%, 71.875% calc(100% - 4.5px),
+    70.3125% 100%, 68.75% calc(100% - 4.5px),
+    67.1875% 100%, 65.625% calc(100% - 4.5px),
+    64.0625% 100%, 62.5% calc(100% - 4.5px),
+    60.9375% 100%, 59.375% calc(100% - 4.5px),
+    57.8125% 100%, 56.25% calc(100% - 4.5px),
+    54.6875% 100%, 53.125% calc(100% - 4.5px),
+    51.5625% 100%, 50% calc(100% - 4.5px),
+    48.4375% 100%, 46.875% calc(100% - 4.5px),
+    45.3125% 100%, 43.75% calc(100% - 4.5px),
+    42.1875% 100%, 40.625% calc(100% - 4.5px),
+    39.0625% 100%, 37.5% calc(100% - 4.5px),
+    35.9375% 100%, 34.375% calc(100% - 4.5px),
+    32.8125% 100%, 31.25% calc(100% - 4.5px),
+    29.6875% 100%, 28.125% calc(100% - 4.5px),
+    26.5625% 100%, 25% calc(100% - 4.5px),
+    23.4375% 100%, 21.875% calc(100% - 4.5px),
+    20.3125% 100%, 18.75% calc(100% - 4.5px),
+    17.1875% 100%, 15.625% calc(100% - 4.5px),
+    14.0625% 100%, 12.5% calc(100% - 4.5px),
+    10.9375% 100%, 9.375% calc(100% - 4.5px),
+    7.8125% 100%, 6.25% calc(100% - 4.5px),
+    4.6875% 100%, 3.125% calc(100% - 4.5px),
+    1.5625% 100%, 0% calc(100% - 4.5px)
+  );
+  background:
+    /* 1. Cylindrical pillow side AO + metallic shoulder catch-lights */
+    linear-gradient(
+      90deg,
+      rgba(2, 6, 18, 0.62) 0%,
+      rgba(4, 10, 26, 0.30) 6%,
+      rgba(255, 250, 232, 0.14) 11.5%,
+      rgba(255, 255, 255, 0.03) 20%,
+      transparent 34%,
+      rgba(255, 255, 255, 0.06) 50%,
+      transparent 66%,
+      rgba(255, 255, 255, 0.03) 80%,
+      rgba(186, 230, 253, 0.14) 88.5%,
+      rgba(4, 10, 26, 0.30) 94%,
+      rgba(2, 6, 18, 0.62) 100%
+    ),
+    /* 2. Top tear-seam subtle shadow + bottom crimp pinch crease */
+    linear-gradient(
+      180deg,
+      rgba(2, 6, 18, 0.28) 0%,
+      rgba(255, 255, 255, 0.09) 2.2%,
+      transparent 8%,
+      transparent 88%,
+      rgba(255, 248, 224, 0.15) 92.2%,
+      rgba(2, 6, 18, 0.56) 94.4%,
+      transparent 95.8%
+    ),
+    /* 3. Dynamic convex pillow dome highlight tracking --mx / --my */
+    radial-gradient(
+      ellipse 56% 48% at calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%),
+      rgba(255, 252, 240, 0.13) 0%,
+      rgba(186, 230, 253, 0.05) 42%,
+      transparent 74%
+    );
+}
+
+/* Ultra-fine corner foil tension micro-creases where puffed pouch meets flat seal */
+.pack-volume::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: 0.42;
+  background:
+    linear-gradient(148deg, rgba(255, 255, 255, 0.24) 0%, transparent 15%),
+    linear-gradient(212deg, rgba(255, 255, 255, 0.22) 0%, transparent 15%),
+    linear-gradient(32deg, rgba(255, 255, 255, 0.20) 0%, transparent 16%),
+    linear-gradient(328deg, rgba(255, 255, 255, 0.20) 0%, transparent 16%),
+    linear-gradient(
+      90deg,
+      transparent 44%,
+      rgba(255, 255, 255, 0.10) 49.5%,
+      rgba(0, 0, 0, 0.12) 50.5%,
+      transparent 56%
+    );
+}
+
+/* Crisp front-edge metallic bevel rim */
+.pack-volume::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 2px 0 3px rgba(255, 248, 225, 0.22),
+    inset -2px 0 3px rgba(186, 230, 253, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   1.6  Dynamic Brushed Metallic Foil & Restrained Prismatic Sheen (.pack-brushed-foil)
+   -------------------------------------------------------------------------- */
+.pack-brushed-foil {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  pointer-events: none;
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    100% calc(100% - 4.5px),
+    98.4375% 100%, 96.875% calc(100% - 4.5px),
+    95.3125% 100%, 93.75% calc(100% - 4.5px),
+    92.1875% 100%, 90.625% calc(100% - 4.5px),
+    89.0625% 100%, 87.5% calc(100% - 4.5px),
+    85.9375% 100%, 84.375% calc(100% - 4.5px),
+    82.8125% 100%, 81.25% calc(100% - 4.5px),
+    79.6875% 100%, 78.125% calc(100% - 4.5px),
+    76.5625% 100%, 75% calc(100% - 4.5px),
+    73.4375% 100%, 71.875% calc(100% - 4.5px),
+    70.3125% 100%, 68.75% calc(100% - 4.5px),
+    67.1875% 100%, 65.625% calc(100% - 4.5px),
+    64.0625% 100%, 62.5% calc(100% - 4.5px),
+    60.9375% 100%, 59.375% calc(100% - 4.5px),
+    57.8125% 100%, 56.25% calc(100% - 4.5px),
+    54.6875% 100%, 53.125% calc(100% - 4.5px),
+    51.5625% 100%, 50% calc(100% - 4.5px),
+    48.4375% 100%, 46.875% calc(100% - 4.5px),
+    45.3125% 100%, 43.75% calc(100% - 4.5px),
+    42.1875% 100%, 40.625% calc(100% - 4.5px),
+    39.0625% 100%, 37.5% calc(100% - 4.5px),
+    35.9375% 100%, 34.375% calc(100% - 4.5px),
+    32.8125% 100%, 31.25% calc(100% - 4.5px),
+    29.6875% 100%, 28.125% calc(100% - 4.5px),
+    26.5625% 100%, 25% calc(100% - 4.5px),
+    23.4375% 100%, 21.875% calc(100% - 4.5px),
+    20.3125% 100%, 18.75% calc(100% - 4.5px),
+    17.1875% 100%, 15.625% calc(100% - 4.5px),
+    14.0625% 100%, 12.5% calc(100% - 4.5px),
+    10.9375% 100%, 9.375% calc(100% - 4.5px),
+    7.8125% 100%, 6.25% calc(100% - 4.5px),
+    4.6875% 100%, 3.125% calc(100% - 4.5px),
+    1.5625% 100%, 0% calc(100% - 4.5px)
+  );
+  mix-blend-mode: screen;
+  opacity: 0.48;
+  background-image:
+    /* Fine horizontal brushed-aluminum micro-grain */
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.032) 0px,
+      rgba(255, 255, 255, 0.032) 1px,
+      rgba(0, 0, 0, 0.032) 1px,
+      rgba(0, 0, 0, 0.032) 2px
+    ),
+    /* Soft moving metallic hotspot tracking --mx / --my */
+    radial-gradient(
+      ellipse 72% 40% at calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%),
+      rgba(255, 251, 235, 0.24) 0%,
+      rgba(186, 230, 253, 0.11) 44%,
+      transparent 76%
+    ),
+    /* Broad silky specular band gliding across the foil */
+    linear-gradient(
+      var(--pack-deg, 125deg),
+      transparent 20%,
+      rgba(186, 230, 253, 0.16) 37%,
+      rgba(255, 255, 255, 0.30) 48%,
+      rgba(253, 224, 71, 0.16) 59%,
+      transparent 76%
+    );
+  background-size: 100% 100%, 100% 100%, 240% 240%;
+  background-position: 0 0, 0 0, calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%);
+  transition: opacity 0.28s ease;
+}
+
+/* Subtle iridescent prismatic foil diffraction (restrained, never washes out logo) */
+.pack-brushed-foil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: 0.56;
+  background: linear-gradient(
+    calc(var(--pack-deg, 125deg) + 16deg),
+    transparent 16%,
+    rgba(56, 189, 248, 0.42) 32%,
+    rgba(254, 240, 138, 0.46) 46%,
+    rgba(244, 114, 182, 0.36) 58%,
+    rgba(168, 85, 247, 0.30) 70%,
+    transparent 84%
+  );
+  background-size: 230% 230%;
+  background-position: calc(100% - var(--mx, 50) * 1%) calc(var(--my, 50) * 1%);
+}
+
+.pack-body:hover .pack-brushed-foil,
+.pack-body.is-dragging .pack-brushed-foil {
+  opacity: 0.60;
+}
+
+/* Keep legacy .pack-foil restrained & aligned if present */
+.pack-foil {
+  top: 64px;
+  border-radius: 0;
+  opacity: 0.14;
+}
+
+/* --------------------------------------------------------------------------
+   1.7  Refined Physical Tear Seam Track (.tear-zone / .tear-handle)
+   -------------------------------------------------------------------------- */
+.tear-zone {
+  top: 46px;
+  left: -14px;
+  right: -14px;
+  height: 36px;
+  z-index: 14;
+  transition: opacity 0.25s ease;
+}
+
+.pack-body.tearing .tear-zone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tear-line {
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  border-top: 1.5px dashed rgba(254, 240, 165, 0.72);
+  box-shadow:
+    0 1px 0 rgba(2, 6, 23, 0.72),
+    0 0 8px rgba(245, 196, 81, 0.48);
+}
+
+.tear-progress {
+  left: 16px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #f8fafc 48%, #fde047);
+  box-shadow:
+    0 0 10px rgba(253, 224, 71, 0.90),
+    0 0 16px rgba(56, 189, 248, 0.65);
+}
+
+.tear-handle {
+  width: 32px;
+  height: 32px;
+  background:
+    radial-gradient(circle at 32% 30%, #fef9c3 0%, #f59e0b 62%, #b45309 100%);
+  border: 1.5px solid rgba(255, 251, 235, 0.85);
+  color: #0b1120;
+  font-size: 14px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.65),
+    0 0 16px rgba(245, 196, 81, 0.78),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pack-body.is-dragging .tear-handle {
+  transform: scale(1.12);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(253, 224, 71, 0.95),
+    0 0 14px rgba(56, 189, 248, 0.65);
+}
+
+
+/* ==========================================================================
+   PART 2: ULTRA-COMPACT TOP 6-CARD LAYERED DECK + ENLARGED HERO 2.5D STAGE
+   (Maximized central 2.5D card area with zero overlap across 768p / 900p / 1080p / 2K)
+   ========================================================================== */
+
+.cards-stage {
+  padding: 46px 16px 78px;
+  gap: 6px;
+  justify-content: flex-start;
+}
+
+/* Compact top standing 6-card tray */
+.cards-stage .card-strip-wrap {
+  flex: 0 0 auto;
+  padding: 6px 22px 8px;
+  border-radius: 18px;
+  contain: layout style;
+  transform-origin: center top;
+  transition:
+    opacity 0.35s ease,
+    padding 0.34s cubic-bezier(.22, 1, .36, 1),
+    transform 0.38s cubic-bezier(.22, 1, .36, 1),
+    margin-bottom 0.38s cubic-bezier(.22, 1, .36, 1);
+}
+
+.cards-stage .card-strip-wrap::after {
+  bottom: 4px;
+  opacity: 0.78;
+}
+
+/* Lightly tuck the top tray upward once a 2.5D hero card is expanded below */
+.cards-stage.has-active .card-strip-wrap {
+  padding: 4px 18px 6px;
+  transform: translateY(-4px) scale(0.86);
+  transform-origin: center top;
+  margin-bottom: -18px;
+}
+
+.cards-stage .card-strip {
+  padding: 4px 16px 2px;
+}
+
+/* Refined 64x96 upright layered cards */
+.cards-stage .strip-card {
+  width: 64px;
+  height: 96px;
+  aspect-ratio: 2 / 3;
+}
+
+.cards-stage .strip-card + .strip-card {
+  margin-left: -22px;
+}
+
+/* Tighter lower hit-pad so hovering strip never intrudes into the hero stage below */
+.cards-stage .strip-card::after {
+  bottom: -14px;
+}
+
+/* Refined active lift in standing queue */
+.cards-stage.visible .strip-card.active {
+  transform:
+    translateX(var(--spread-x, 0px))
+    translateY(calc(var(--deck-arc, 0px) - 8px))
+    translateZ(18px)
+    rotateY(-20deg)
+    rotateX(3deg)
+    scale(1.04);
+}
+
+/* Restrained, non-intrusive hover pull-out (grows upward from bottom origin, never overlaps hero) */
+.cards-stage.visible .strip-card:hover,
+.cards-stage.visible .strip-card.is-hovered,
+.cards-stage.visible .strip-card:focus-visible {
+  z-index: 36;
+  transform:
+    translateX(var(--spread-x, 0px))
+    translateY(-14px)
+    translateZ(34px)
+    rotateY(0deg)
+    rotateX(0deg)
+    scale(1.10);
+}
+
+.cards-stage .deck-card {
+  border-radius: 7px;
+  border-width: 1.25px;
+  box-shadow:
+    1px 0 0 rgba(248, 250, 252, 0.66),
+    2.5px 0 0 rgba(226, 232, 240, 0.38),
+    3.5px 0 0 rgba(245, 196, 81, 0.32),
+    4.5px 0 1px rgba(10, 15, 28, 0.92),
+    9px 12px 20px rgba(0, 0, 0, 0.78),
+    3px 5px 10px rgba(0, 0, 0, 0.50),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+.cards-stage .deck-face-img {
+  border-radius: 5.5px;
+}
+
+.cards-stage .deck-card::before {
+  border-radius: 7px;
+  padding: 1.5px;
+}
+
+.cards-stage .deck-active-indicator {
+  bottom: -7px;
+  width: 22px;
+  height: 3px;
+}
+
+/* Sleek, compact bottom rarity & control dock to give maximum vertical space to hero card */
+.dock {
+  bottom: 10px;
+  padding: 6px 14px;
+  gap: 5px;
+  border-radius: 16px;
+  contain: layout style;
+}
+
+.dock .finish-row {
+  gap: 5px;
+}
+
+.dock .fin-btn {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.dock .slider-row {
+  gap: 10px;
+  font-size: 11px;
+}
+
+/* Generous, responsive center 2.5D hero stage */
+.cards-stage .hero-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0 28px;
+}
+
+/* Significantly enlarged height-driven 2.5D hero card slot (zero clipping on 768p–2K) */
+.cards-stage .card-slot,
+.cards-stage.has-active .card-slot {
+  height: clamp(410px, 68vh, 660px);
+  max-height: calc(100vh - 208px);
+  width: auto;
+  max-width: none;
+  aspect-ratio: 2 / 3;
+  transition:
+    transform 0.62s cubic-bezier(.18, 1.08, .28, 1),
+    opacity 0.42s ease,
+    height 0.36s ease,
+    width 0.36s ease;
+}
+
+.cards-stage .card-slot.focused,
+.cards-stage.has-active .card-slot.focused {
+  height: clamp(430px, 73vh, 700px);
+  max-height: calc(100vh - 188px);
+  width: auto;
+  max-width: none;
+  aspect-ratio: 2 / 3;
+}
+
+/* Compact card label tucked snugly beneath the bottom edge of the hero card */
+.cards-stage .card-label {
+  top: 100%;
+  bottom: auto;
+  margin-top: 8px;
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 1.25;
+  border-radius: 999px;
+  background: rgba(10, 14, 24, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+/* ==========================================================================
+   PART 3: DECK EMPTY SLOT (.is-drawn), 3D DRAW FLIGHT & LANDING PULSE
+   ========================================================================== */
+
+/* 3.1 Drawn card leaves a translucent recessed dashed empty slot in the standing deck */
+.cards-stage.visible .strip-card.is-drawn,
+.cards-stage.visible .strip-card.active.is-drawn {
+  z-index: calc(10 - var(--deck-idx, 0));
+  transform:
+    translateX(var(--spread-x, 0px))
+    translateY(calc(var(--deck-arc, 0px) + 6px))
+    translateZ(calc(var(--deck-tz, 0px) - 8px))
+    rotateY(var(--deck-ry, -32deg))
+    rotateX(4deg)
+    scale(0.97);
+}
+
+.strip-card.is-drawn .deck-card,
+.cards-stage .strip-card.is-drawn .deck-card,
+.cards-stage .strip-card.active.is-drawn .deck-card {
+  opacity: 0.34;
+  filter: saturate(0.35) brightness(0.65);
+  border: 1.5px dashed rgba(245, 196, 81, 0.55);
+  box-shadow:
+    inset 0 0 18px rgba(56, 189, 248, 0.25),
+    inset 0 4px 12px rgba(2, 6, 23, 0.65),
+    0 4px 10px rgba(0, 0, 0, 0.42);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16), rgba(8, 13, 26, 0.88) 72%);
+  transform: translateY(0);
+  transition:
+    opacity 0.28s ease,
+    filter 0.28s ease,
+    border-color 0.26s ease,
+    box-shadow 0.28s ease,
+    transform 0.28s cubic-bezier(.22, 1, .36, 1);
+}
+
+.cards-stage .strip-card.is-drawn .deck-card::before,
+.cards-stage .strip-card.active.is-drawn .deck-card::before {
+  opacity: 0;
+  animation: none;
+}
+
+.cards-stage .strip-card.is-drawn .deck-card::after,
+.cards-stage .strip-card.active.is-drawn .deck-card::after {
+  opacity: 0;
+}
+
+.cards-stage .strip-card.is-drawn .deck-rim,
+.cards-stage .strip-card.active.is-drawn .deck-rim {
+  opacity: 0.12;
+}
+
+.cards-stage .strip-card.is-drawn .deck-face-img,
+.cards-stage .strip-card.active.is-drawn .deck-face-img {
+  opacity: 0.46;
+  filter: grayscale(0.5) brightness(0.72);
+}
+
+/* Hovering the empty slot subtly illuminates its dashed border to signal click-to-return */
+.cards-stage.visible .strip-card.is-drawn:hover,
+.cards-stage.visible .strip-card.is-drawn.is-hovered,
+.cards-stage.visible .strip-card.is-drawn:focus-visible,
+.cards-stage.visible .strip-card.active.is-drawn:hover,
+.cards-stage.visible .strip-card.active.is-drawn.is-hovered,
+.cards-stage.visible .strip-card.active.is-drawn:focus-visible {
+  z-index: 30;
+  transform:
+    translateX(var(--spread-x, 0px))
+    translateY(calc(var(--deck-arc, 0px) + 1px))
+    translateZ(10px)
+    rotateY(-16deg)
+    rotateX(2deg)
+    scale(1.02);
+}
+
+.strip-card.is-drawn:hover .deck-card,
+.cards-stage .strip-card.is-drawn:hover .deck-card,
+.cards-stage .strip-card.is-drawn.is-hovered .deck-card,
+.cards-stage .strip-card.is-drawn:focus-visible .deck-card,
+.cards-stage .strip-card.active.is-drawn:hover .deck-card,
+.cards-stage .strip-card.active.is-drawn.is-hovered .deck-card,
+.cards-stage .strip-card.active.is-drawn:focus-visible .deck-card {
+  opacity: 0.62;
+  filter: saturate(0.62) brightness(0.88);
+  border: 1.5px dashed rgba(254, 240, 138, 0.92);
+  box-shadow:
+    inset 0 0 22px rgba(56, 189, 248, 0.42),
+    0 0 18px rgba(245, 196, 81, 0.36),
+    0 8px 18px rgba(0, 0, 0, 0.56);
+}
+
+/* 3.2 Fullscreen 3D draw-flight overlay & physical flying card (pure GPU compositor layer) */
+.draw-flight-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 65;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  contain: strict;
+}
+
+.draw-flight-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout style paint;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55);
+  border: 1.5px solid rgba(255, 236, 170, 0.78);
+  background: #0b1222;
+}
+
+/* Persistent reusable flight card hidden/parked state */
+.draw-flight-card.is-hidden {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-9999px, -9999px, 0);
+}
+
+.draw-flight-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* Crisp inner specular bevel on the airborne physical card */
+.draw-flight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.62);
+}
+
+/* Flowing diagonal prismatic holographic foil sweep (transform/opacity only) */
+.draw-flight-card::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(
+    118deg,
+    transparent 26%,
+    rgba(56, 189, 248, 0.50) 38%,
+    rgba(255, 255, 255, 0.86) 47%,
+    rgba(253, 224, 71, 0.58) 54%,
+    rgba(244, 114, 182, 0.48) 61%,
+    rgba(168, 85, 247, 0.36) 68%,
+    transparent 78%
+  );
+  transform: translate3d(-88%, 0, 0) rotate(14deg);
+  animation: drawFlightHoloSweep 0.62s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.draw-flight-card.is-hidden::after {
+  animation: none;
+  opacity: 0;
+  transform: translate3d(-88%, 0, 0) rotate(14deg);
+}
+
+@keyframes drawFlightHoloSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-88%, 0, 0) rotate(14deg);
+  }
+  20% {
+    opacity: 0.94;
+  }
+  76% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(88%, 0, 0) rotate(14deg);
+  }
+}
+
+/* 3.3 Hero stage landing energy ripple (pure GPU composited scale + opacity) */
+.draw-landing-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  contain: layout style paint;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 0, 0) scale(0.55);
+  border: 2px solid rgba(253, 224, 71, 0.86);
+  background: radial-gradient(
+    circle,
+    rgba(253, 224, 71, 0.24) 0%,
+    rgba(56, 189, 248, 0.18) 46%,
+    rgba(56, 189, 248, 0.06) 64%,
+    transparent 74%
+  );
+  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.36);
+}
+
+.draw-landing-ring::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, 0.78);
+  pointer-events: none;
+}
+
+.draw-landing-ring.pulse {
+  animation: drawLandingPulse 0.58s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+
+@keyframes drawLandingPulse {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.55);
+  }
+  18% {
+    opacity: 0.96;
+  }
+  58% {
+    opacity: 0.58;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(2.15);
+  }
+}
+
+/* 3.4 Hide static hero slot during mid-air card flight for zero-flicker handoff */
+.card-slot.is-flying-in,
+.cards-stage.visible.has-active .card-slot.is-flying-in {
+  opacity: 0 !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
+
+/* 3.5 Freeze costly backdrop-filter resampling & extra filter animations during flight */
+body.is-card-flying .card-strip-wrap,
+body.is-card-flying .cards-stage .card-strip-wrap {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(245, 196, 81, 0.11), transparent 68%),
+    rgba(10, 14, 24, 0.82);
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(.22, 1, .36, 1);
+}
+
+body.is-card-flying .dock {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(15, 19, 28, 0.92);
+}
+
+body.is-card-flying .topbar .btn,
+body.is-card-flying .hero-nav,
+body.is-card-flying .cards-stage .card-label {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body.is-card-flying .strip-card .deck-card::before,
+body.is-card-flying .idle-ring-outer,
+body.is-card-flying .idle-ring-inner,
+body.is-card-flying .idle-card-ghost {
+  animation-play-state: paused;
+}
+
+body.is-card-flying .strip-card .deck-card,
+body.is-card-flying .strip-card .deck-face-img {
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.22, 1, .36, 1);
+}
+
+body.is-card-flying .card-slot.is-flying-in .card-front canvas {
+  filter: none;
+}
+
+/* --------------------------------------------------------------------------
+   Immersive (Pure View) Mode Preservation — Auto-Enlarged Hero & Top-Edge Peek
+   -------------------------------------------------------------------------- */
+body.immersive .cards-stage {
+  padding: 20px;
+  gap: 0;
+  justify-content: center;
+}
+
+body.immersive .cards-stage .card-strip-wrap,
+body.immersive .cards-stage.has-active .card-strip-wrap {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  margin-bottom: 0;
+  padding: 6px 20px 8px;
+  transform: translateX(-50%) translateY(-32px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 65;
+}
+
+body.immersive.strip-peek .cards-stage .card-strip-wrap,
+body.immersive.strip-peek .cards-stage.has-active .card-strip-wrap {
+  opacity: 0.96;
+  transform: translateX(-50%) translateY(0) scale(0.92);
+  pointer-events: auto;
+}
+
+body.immersive .cards-stage .hero-stage {
+  padding: 0;
+}
+
+body.immersive .card-slot,
+body.immersive .cards-stage .card-slot,
+body.immersive .cards-stage.has-active .card-slot {
+  height: clamp(480px, 82vh, 760px);
+  max-height: calc(100vh - 56px);
+  width: auto;
+  max-width: none;
+  aspect-ratio: 2 / 3;
+}
+
+body.immersive .card-slot.focused,
+body.immersive .cards-stage .card-slot.focused,
+body.immersive .cards-stage.has-active .card-slot.focused {
+  height: clamp(500px, 86vh, 800px);
+  max-height: calc(100vh - 44px);
+  width: auto;
+  max-width: none;
+  aspect-ratio: 2 / 3;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Tuning for Short Viewports & Narrow Screens
+   -------------------------------------------------------------------------- */
+@media (max-height: 760px) {
+  .cards-stage {
+    padding: 42px 14px 72px;
+    gap: 4px;
+  }
+
+  .cards-stage .card-strip-wrap {
+    padding: 4px 18px 6px;
+  }
+
+  .cards-stage.has-active .card-strip-wrap {
+    padding: 3px 16px 5px;
+    transform: translateY(-4px) scale(0.82);
+    margin-bottom: -22px;
+  }
+
+  .cards-stage .hero-stage {
+    padding: 2px 0 26px;
+  }
+
+  .cards-stage .card-slot,
+  .cards-stage.has-active .card-slot {
+    height: clamp(320px, 66vh, 520px);
+    max-height: calc(100vh - 196px);
+    width: auto;
+    aspect-ratio: 2 / 3;
+  }
+
+  .cards-stage .card-slot.focused,
+  .cards-stage.has-active .card-slot.focused {
+    height: clamp(340px, 70vh, 560px);
+    max-height: calc(100vh - 180px);
+    width: auto;
+    aspect-ratio: 2 / 3;
+  }
+}
+
+@media (max-width: 720px) {
+  .cards-stage {
+    padding: 44px 10px 92px;
+    gap: 6px;
+  }
+
+  .cards-stage .card-strip-wrap {
+    padding: 4px 12px 5px;
+    border-radius: 15px;
+  }
+
+  .cards-stage.has-active .card-strip-wrap {
+    padding: 3px 12px 5px;
+    transform: translateY(-3px) scale(0.86);
+    margin-bottom: -14px;
+  }
+
+  .cards-stage .card-strip {
+    padding: 3px 8px 2px;
+  }
+
+  .cards-stage .strip-card {
+    width: 52px;
+    height: 78px;
+  }
+
+  .cards-stage .strip-card + .strip-card {
+    margin-left: -18px;
+  }
+
+  .dock {
+    bottom: 8px;
+    padding: 6px 10px;
+  }
+
+  .cards-stage .card-slot,
+  .cards-stage.has-active .card-slot {
+    height: clamp(320px, 62vh, 520px);
+    max-height: min(calc(100vh - 216px), calc(84vw * 1.5));
+    width: auto;
+    max-width: none;
+    aspect-ratio: 2 / 3;
+  }
+
+  .cards-stage .card-slot.focused,
+  .cards-stage.has-active .card-slot.focused {
+    height: clamp(340px, 66vh, 560px);
+    max-height: min(calc(100vh - 196px), calc(88vw * 1.5));
+    width: auto;
+    max-width: none;
+    aspect-ratio: 2 / 3;
+  }
+
+  body.immersive .cards-stage {
+    padding: 16px;
+  }
+
+  body.immersive .card-slot,
+  body.immersive .cards-stage .card-slot,
+  body.immersive .cards-stage.has-active .card-slot {
+    height: clamp(360px, 80vh, 640px);
+    max-height: min(calc(100vh - 56px), calc(86vw * 1.5));
+    width: auto;
+    max-width: none;
+    aspect-ratio: 2 / 3;
+  }
+
+  body.immersive .card-slot.focused,
+  body.immersive .cards-stage .card-slot.focused,
+  body.immersive .cards-stage.has-active .card-slot.focused {
+    height: clamp(380px, 84vh, 680px);
+    max-height: min(calc(100vh - 44px), calc(90vw * 1.5));
+    width: auto;
+    max-width: none;
+    aspect-ratio: 2 / 3;
+  }
+}

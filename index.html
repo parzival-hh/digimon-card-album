@@ -1,0 +1,3598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>数码宝贝卡册</title>
+<meta name="description" content="数码宝贝卡册 · BT-14 6 卡 2.5D 裸眼破框镭射补充包，支持真实铝箔撕包、五彩星芒与 8 种稀有度工艺。" />
+<meta property="og:title" content="数码宝贝卡册 · 2.5D 镭射抽卡" />
+<meta property="og:description" content="撕开 BT-14 金属箔补充包，体验 6 张初代伙伴 2.5D 裸眼破框五彩星芒闪卡！" />
+<meta property="og:image" content="assets/pack-cover.webp" />
+<link rel="icon" type="image/png" href="assets/taichi-avatar.png?v=1" />
+<style>
+  :root {
+    --bg: #070a10;
+    --panel: rgba(15, 19, 28, 0.82);
+    --border: rgba(255, 255, 255, 0.12);
+    --gold: #f5c451;
+    --cyan: #38bdf8;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --card-accent: #f97316;
+    --card-accent-rgb: 249, 115, 22;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100vh;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.12), transparent 46%),
+      radial-gradient(circle at 75% 75%, rgba(245, 196, 81, 0.11), transparent 46%),
+      radial-gradient(circle at 50% 45%, #111827 0%, #070a10 68%, #030508 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Sparkle burst canvas for pack tearing celebration */
+  #burstCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  /* Dynamic ambient glow behind active hero card */
+  .hero-aura {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    background: radial-gradient(
+      circle at 50% 56%,
+      rgba(var(--card-accent-rgb), 0.16) 0%,
+      rgba(var(--card-accent-rgb), 0.05) 30%,
+      transparent 62%
+    );
+    transition: opacity 0.6s ease, background 0.45s ease;
+  }
+  .hero-aura.visible { opacity: 1; }
+
+  /* Top Header */
+  .topbar {
+    position: fixed;
+    top: 14px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 45;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-orb {
+    width: 34px; height: 34px; border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f97316, #f59e0b);
+    border: 1.5px solid rgba(245, 196, 81, 0.82);
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto;
+    box-shadow:
+      0 0 14px rgba(249, 115, 22, 0.48),
+      0 0 22px rgba(245, 196, 81, 0.28);
+  }
+  .brand-orb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+  }
+  .brand h1 { font-size: 14.5px; font-weight: 700; letter-spacing: 0.08em; }
+  .brand p { font-size: 10.5px; color: var(--muted); letter-spacing: 0.14em; margin-top: 1px; }
+
+  .top-actions { display: flex; gap: 8px; }
+  .btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+  .btn:hover { background: rgba(34, 42, 58, 0.92); border-color: rgba(245, 196, 81, 0.55); }
+  .btn.active {
+    background: rgba(245, 196, 81, 0.18);
+    border-color: rgba(245, 196, 81, 0.72);
+    color: #fef3c7;
+  }
+
+  /* =========================================================
+     STAGE 1: BOOSTER PACK TEAR-TO-OPEN EXPERIENCE
+     ========================================================= */
+  .pack-stage {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    z-index: 25;
+    transition: opacity 0.65s ease, transform 0.65s cubic-bezier(.22,1,.36,1);
+  }
+  .pack-stage.opened {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.08);
+  }
+
+  .pack-3d-wrap {
+    position: relative;
+    width: min(74vw, 310px);
+    aspect-ratio: 2 / 3.15;
+    perspective: 1100px;
+  }
+
+  .pack-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+    --mx: 50%;
+    --my: 50%;
+    --pack-deg: 125deg;
+    --tear: 0;
+    filter: drop-shadow(0 30px 55px rgba(0, 0, 0, 0.85));
+  }
+
+  /* Top tear strip that detaches when torn! */
+  .pack-top-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 64px;
+    overflow: hidden;
+    border-radius: 6px 6px 0 0;
+    z-index: 5;
+    transition: transform 0.72s cubic-bezier(.22,1,.36,1), opacity 0.6s ease;
+    transform-origin: left center;
+  }
+  .pack-top-flap img {
+    width: 100%;
+    height: calc(100% * 4.8);
+    object-fit: cover;
+    transform: scale(1.07);
+    transform-origin: center top;
+    display: block;
+  }
+  .pack-body.tearing .pack-top-flap {
+    transform: translate(110px, -90px) rotate(24deg);
+    opacity: 0;
+  }
+
+  .pack-main {
+    position: absolute;
+    top: 64px; bottom: 0; left: 0; right: 0;
+    overflow: hidden;
+    border-radius: 0 0 6px 6px;
+    background: #0f172a;
+  }
+  .pack-main img {
+    width: 100%;
+    height: calc(100% + 64px);
+    margin-top: -64px;
+    object-fit: cover;
+    transform: scale(1.07);
+    transform-origin: center top;
+    display: block;
+  }
+
+  /* Foil rainbow sheen across the booster pack */
+  .pack-foil {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 6;
+    mix-blend-mode: color-dodge;
+    opacity: 0.42;
+    background: linear-gradient(
+      calc(var(--pack-deg, 125deg)),
+      transparent 18%,
+      rgba(56, 189, 248, 0.55) 36%,
+      rgba(255, 255, 255, 0.7) 48%,
+      rgba(245, 196, 81, 0.6) 60%,
+      rgba(244, 114, 182, 0.45) 72%,
+      transparent 86%
+    );
+  }
+
+  /* Interactive Tear Slider Track right across the top seam */
+  .tear-zone {
+    position: absolute;
+    top: 46px;
+    left: -14px;
+    right: -14px;
+    height: 36px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    cursor: ew-resize;
+  }
+  .tear-line {
+    position: absolute;
+    left: 14px; right: 14px;
+    height: 2px;
+    border-top: 2px dashed rgba(255, 232, 150, 0.85);
+    box-shadow: 0 0 10px rgba(245, 196, 81, 0.8);
+  }
+  .tear-progress {
+    position: absolute;
+    left: 14px;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #fde047);
+    box-shadow: 0 0 14px #fde047;
+  }
+  .tear-handle {
+    position: absolute;
+    left: 6px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(245, 196, 81, 0.9);
+    animation: nudge 1.6s ease-in-out infinite;
+  }
+  @keyframes nudge {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(8px); }
+  }
+
+  .pack-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .pack-cta p {
+    font-size: 13px;
+    color: rgba(248, 250, 252, 0.78);
+    letter-spacing: 0.08em;
+  }
+  .btn-open-now {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border: 1px solid rgba(254, 240, 138, 0.7);
+    color: #0b0f17;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 9px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 26px rgba(245, 158, 11, 0.35);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .btn-open-now:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(245, 158, 11, 0.5);
+  }
+
+  /* =========================================================
+     STAGE 2: TOP 6-CARD UPRIGHT LAYERED DECK + CENTER HERO STAGE
+     ========================================================= */
+  .cards-stage {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 58px 20px 108px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.55s ease, padding 0.38s ease;
+    z-index: 20;
+  }
+  .cards-stage.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* --- Top 6-Card 3D Upright Layered Front-Face Card Deck --- */
+  .card-strip-wrap {
+    position: relative;
+    z-index: 42;
+    width: auto;
+    max-width: min(94vw, 680px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 38px 14px;
+    border-radius: 22px;
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(245, 196, 81, 0.11), transparent 68%),
+      rgba(10, 14, 24, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 20px 46px rgba(0, 0, 0, 0.60),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    overflow: visible;
+    transition: opacity 0.35s ease, transform 0.38s cubic-bezier(.22,1,.36,1);
+  }
+  /* Subtle golden shelf reflection line under the standing deck */
+  .card-strip-wrap::after {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: 7px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(245, 196, 81, 0.40), rgba(56, 189, 248, 0.36), transparent);
+    pointer-events: none;
+  }
+
+  .card-strip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1100px;
+    perspective-origin: 50% 44%;
+    transform-style: preserve-3d;
+    padding: 10px 22px 6px;
+    overflow: visible;
+  }
+
+  .strip-card {
+    position: relative;
+    flex: 0 0 auto;
+    width: clamp(76px, min(6.6vw, 11.4vh), 90px);
+    aspect-ratio: 2 / 3;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    transform-style: preserve-3d;
+    transform-origin: center bottom;
+    opacity: 0;
+    z-index: calc(12 - var(--deck-idx, 0));
+    transform:
+      translateX(var(--spread-x, 0px))
+      translateY(64px)
+      translateZ(-40px)
+      rotateY(0deg)
+      rotateX(16deg)
+      scale(0.62);
+    transition:
+      transform 0.72s cubic-bezier(.18, 1.12, .26, 1),
+      opacity 0.52s ease;
+    transition-delay: var(--pop-delay, 0s);
+  }
+  .strip-card + .strip-card {
+    margin-left: -32px;
+  }
+  /* Invisible lower hit-pad keeps hover rock-steady when card slides up -24px */
+  .strip-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: -26px;
+    background: transparent;
+  }
+
+  /* Resting 3D upright tightly-layered real front-face card queue */
+  .cards-stage.visible .strip-card {
+    opacity: 0.98;
+    transform:
+      translateX(var(--spread-x, 0px))
+      translateY(var(--deck-arc, 0px))
+      translateZ(var(--deck-tz, 0px))
+      rotateY(var(--deck-ry, -32deg))
+      rotateX(4deg)
+      scale(1);
+  }
+  .cards-stage.visible.strip-ready .strip-card {
+    transition:
+      transform 0.32s cubic-bezier(.22, 1, .36, 1),
+      opacity 0.22s ease;
+    transition-delay: 0s;
+  }
+
+  /* Active card stays subtly lifted in the standing queue with golden selection highlight */
+  .cards-stage.visible .strip-card.active {
+    opacity: 1;
+    z-index: 24;
+    transform:
+      translateX(var(--spread-x, 0px))
+      translateY(calc(var(--deck-arc, 0px) - 12px))
+      translateZ(24px)
+      rotateY(-22deg)
+      rotateX(3deg)
+      scale(1.05);
+  }
+
+  /* Tactile hover pull-out: slides up, faces viewer cleanly, pops to front while neighbors part */
+  .cards-stage.visible .strip-card:hover,
+  .cards-stage.visible .strip-card.is-hovered,
+  .cards-stage.visible .strip-card:focus-visible {
+    opacity: 1;
+    z-index: 36;
+    transform:
+      translateX(var(--spread-x, 0px))
+      translateY(-24px)
+      translateZ(48px)
+      rotateY(0deg)
+      rotateX(0deg)
+      scale(1.12);
+  }
+
+  /* Physical standing holo card showing authentic front artwork */
+  .deck-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 9px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 38%, rgba(var(--deck-accent-rgb, 245, 196, 81), 0.34), #0c1324 72%);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    /* Crisp card-stock thickness rim on right edge + layered cast shadow onto cards behind */
+    box-shadow:
+      1.5px 0 0 rgba(248, 250, 252, 0.68),
+      3px 0 0 rgba(226, 232, 240, 0.42),
+      4.5px 0 0 rgba(245, 196, 81, 0.34),
+      5.5px 0 1px rgba(10, 15, 28, 0.94),
+      12px 15px 26px rgba(0, 0, 0, 0.80),
+      4px 7px 12px rgba(0, 0, 0, 0.54),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 1px 0 0 rgba(255, 255, 255, 0.16);
+    transition: box-shadow 0.28s ease, border-color 0.28s ease;
+  }
+
+  .deck-face-img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 7.5px;
+    pointer-events: none;
+    filter: brightness(0.93) saturate(1.05) contrast(1.03);
+    transition: filter 0.28s ease;
+  }
+  .strip-card.active .deck-face-img {
+    filter: brightness(1.03) saturate(1.08) contrast(1.04);
+  }
+  .strip-card:hover .deck-face-img,
+  .strip-card.is-hovered .deck-face-img,
+  .strip-card:focus-visible .deck-face-img {
+    filter: brightness(1.06) saturate(1.10) contrast(1.04);
+  }
+
+  /* Subtle beveled edge sheen along the physical right thickness rim */
+  .deck-rim {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 3px;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(245, 196, 81, 0.34) 38%,
+      rgba(56, 189, 248, 0.26) 70%,
+      rgba(255, 255, 255, 0.42) 100%
+    );
+    opacity: 0.72;
+    transition: opacity 0.26s ease;
+  }
+  .strip-card:hover .deck-rim,
+  .strip-card.is-hovered .deck-rim,
+  .strip-card:focus-visible .deck-rim {
+    opacity: 0.35;
+  }
+
+  /* Subtle golden selection indicator tucked cleanly below the card (zero art obstruction) */
+  .deck-active-indicator {
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 30px;
+    height: 3.5px;
+    border-radius: 999px;
+    transform: translateX(-50%) scaleX(0.2);
+    background: linear-gradient(90deg, rgba(245, 196, 81, 0.25), #fde047, #ffffff, #fde047, rgba(245, 196, 81, 0.25));
+    box-shadow: 0 0 12px rgba(253, 224, 71, 0.92), 0 0 20px rgba(245, 158, 11, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.26s ease, transform 0.28s cubic-bezier(.22, 1.4, .36, 1);
+  }
+  .strip-card.active .deck-active-indicator {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+
+  /* Prismatic rainbow micro-glow border on hover / golden highlight on active */
+  .deck-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9px;
+    padding: 1.8px;
+    background: linear-gradient(
+      135deg,
+      rgba(56, 189, 248, 0.95),
+      rgba(253, 224, 71, 0.98),
+      rgba(244, 114, 182, 0.92),
+      rgba(74, 222, 128, 0.90),
+      rgba(168, 85, 247, 0.92),
+      rgba(56, 189, 248, 0.95)
+    );
+    background-size: 220% 220%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+    transition: opacity 0.24s ease;
+  }
+  .strip-card:hover .deck-card::before,
+  .strip-card.is-hovered .deck-card::before,
+  .strip-card:focus-visible .deck-card::before {
+    opacity: 1;
+    animation: deckBorderFlow 2.2s linear infinite;
+  }
+  .strip-card.active .deck-card::before {
+    opacity: 1;
+    background: linear-gradient(135deg, #fde047, #f59e0b, #fef08a, #38bdf8, #fde047);
+    background-size: 220% 220%;
+    animation: deckBorderFlow 3s linear infinite;
+  }
+  @keyframes deckBorderFlow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Subtle diagonal prismatic holographic sheen sweep on hover */
+  .deck-card::after {
+    content: "";
+    position: absolute;
+    inset: -42%;
+    background: linear-gradient(
+      118deg,
+      transparent 34%,
+      rgba(56, 189, 248, 0.26) 44%,
+      rgba(255, 255, 255, 0.48) 50%,
+      rgba(253, 224, 71, 0.28) 55%,
+      rgba(244, 114, 182, 0.24) 61%,
+      transparent 72%
+    );
+    mix-blend-mode: screen;
+    transform: translateX(-78%) rotate(12deg);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+    transition: transform 0.62s cubic-bezier(.22, 1, .36, 1), opacity 0.26s ease;
+  }
+  .strip-card:hover .deck-card::after,
+  .strip-card.is-hovered .deck-card::after,
+  .strip-card:focus-visible .deck-card::after {
+    opacity: 0.72;
+    transform: translateX(78%) rotate(12deg);
+  }
+
+  .strip-card.active .deck-card {
+    border-color: rgba(253, 224, 71, 0.86);
+    box-shadow:
+      1.5px 0 0 rgba(254, 240, 138, 0.78),
+      3px 0 0 rgba(245, 196, 81, 0.52),
+      4.5px 0 1px rgba(10, 15, 28, 0.90),
+      10px 18px 32px rgba(0, 0, 0, 0.84),
+      0 0 22px rgba(245, 196, 81, 0.44),
+      0 0 14px rgba(var(--deck-accent-rgb, 245, 196, 81), 0.34);
+  }
+  .strip-card:hover .deck-card,
+  .strip-card.is-hovered .deck-card,
+  .strip-card:focus-visible .deck-card {
+    border-color: rgba(255, 255, 255, 0.72);
+    box-shadow:
+      0 22px 38px rgba(0, 0, 0, 0.88),
+      0 0 26px rgba(56, 189, 248, 0.36),
+      0 0 18px rgba(253, 224, 71, 0.36),
+      0 0 14px rgba(244, 114, 182, 0.26),
+      inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  }
+
+  /* --- Center Hero 2.5D Card Stage --- */
+  .hero-stage {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 4vw, 56px);
+    min-height: 0;
+    padding: 8px 0 26px;
+    z-index: 25;
+  }
+
+  /* Mysterious Idle Pedestal Prompt (shown right after unpacking while activeIndex === -1) */
+  .hero-idle-prompt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+    padding: 20px;
+    z-index: 26;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.42s ease, transform 0.48s cubic-bezier(.22, 1, .36, 1);
+    pointer-events: none;
+  }
+  .cards-stage.has-active .hero-idle-prompt {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+
+  .idle-altar {
+    position: relative;
+    width: clamp(164px, 24vh, 214px);
+    height: clamp(164px, 24vh, 214px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .idle-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px dashed rgba(245, 196, 81, 0.42);
+    box-shadow:
+      0 0 36px rgba(245, 196, 81, 0.14),
+      inset 0 0 28px rgba(56, 189, 248, 0.12);
+    animation: idleSpin 24s linear infinite;
+  }
+  .idle-ring-inner {
+    position: absolute;
+    inset: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(245, 196, 81, 0.05) 48%, transparent 74%);
+    animation: idleSpinReverse 18s linear infinite;
+  }
+  .idle-card-ghost {
+    position: relative;
+    width: 78px;
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    border: 1.5px solid rgba(245, 196, 81, 0.48);
+    background:
+      radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.55) 70%);
+    box-shadow:
+      0 0 26px rgba(245, 196, 81, 0.20),
+      inset 0 0 18px rgba(56, 189, 248, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: idleFloat 3.4s ease-in-out infinite;
+  }
+  .idle-card-ghost::before {
+    content: "✦";
+    font-size: 24px;
+    color: #fde68a;
+    text-shadow: 0 0 18px rgba(253, 224, 71, 0.85), 0 0 30px rgba(56, 189, 248, 0.65);
+  }
+  @keyframes idleSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes idleSpinReverse {
+    from { transform: rotate(360deg); }
+    to   { transform: rotate(0deg); }
+  }
+  @keyframes idleFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-7px) scale(1.03); }
+  }
+
+  .idle-title {
+    font-size: clamp(13.5px, 1.5vw, 15.5px);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: rgba(254, 243, 199, 0.92);
+    text-shadow: 0 0 18px rgba(245, 196, 81, 0.34);
+  }
+  .idle-sub {
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: rgba(148, 163, 184, 0.82);
+  }
+
+  .hero-nav {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(15, 19, 28, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(248, 250, 252, 0.84);
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    z-index: 35;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.86);
+    transition: all 0.26s ease;
+  }
+  .cards-stage.has-active .hero-nav {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+  .hero-nav:hover {
+    background: rgba(34, 42, 58, 0.92);
+    border-color: rgba(245, 196, 81, 0.62);
+    color: #fef3c7;
+    transform: scale(1.08);
+  }
+  .hero-nav:active { transform: scale(0.95); }
+
+  .card-slot {
+    position: relative;
+    width: clamp(190px, min(62vw, 340px, calc((100vh - 356px) * 0.6667)), 350px);
+    aspect-ratio: 2 / 3;
+    perspective: 1100px;
+    cursor: grab;
+    transform: translateY(-48px) scale(0.56);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.62s cubic-bezier(.18, 1.08, .28, 1), opacity 0.42s ease, width 0.36s ease;
+    z-index: 28;
+  }
+  .cards-stage.visible.has-active .card-slot {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .cards-stage.visible.has-active .card-slot.is-flying-in {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+  }
+  .card-slot.focused {
+    width: clamp(210px, min(72vw, 395px, calc((100vh - 294px) * 0.6667)), 410px);
+    z-index: 32;
+  }
+  .card-slot.revealing {
+    animation: heroReveal 0.56s cubic-bezier(.20, 1.15, .32, 1);
+  }
+  @keyframes heroReveal {
+    0%   { transform: translateY(-34px) scale(0.76); filter: brightness(1.32); }
+    55%  { transform: translateY(4px) scale(1.03); filter: brightness(1.12); }
+    100% { transform: translateY(0) scale(1); filter: brightness(1); }
+  }
+  .card-slot.switching {
+    animation: heroSwap 0.36s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes heroSwap {
+    0%   { transform: scale(0.94) translateY(8px); filter: brightness(1.18); }
+    100% { transform: scale(1) translateY(0); filter: brightness(1); }
+  }
+
+  .holo-3d {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 15px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  /* Front face is transparent & overflow:visible so 1.6x overscan WebGL canvas lets monster & UI physically POP OUT of the card! */
+  .card-front {
+    background: transparent;
+    overflow: visible;
+    transform: translateZ(2px);
+  }
+  .card-front canvas {
+    position: absolute;
+    width: 160%;
+    height: 160%;
+    left: -30%;
+    top: -30%;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 30px 48px rgba(0, 0, 0, 0.86));
+  }
+
+  /* Safe Hero Fallback Overlay (only shown if BOTH background.webp & monster.webp fail to load) */
+  .hero-fallback {
+    position: absolute;
+    inset: 0;
+    border-radius: 15px;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 22px;
+    text-align: center;
+    pointer-events: none;
+    border: 2px solid rgba(var(--card-accent-rgb), 0.55);
+    background:
+      radial-gradient(circle at 50% 34%, rgba(var(--card-accent-rgb), 0.32), rgba(15, 23, 42, 0.95) 68%),
+      linear-gradient(160deg, #111827, #050814);
+    box-shadow:
+      0 26px 56px rgba(0, 0, 0, 0.8),
+      inset 0 0 36px rgba(var(--card-accent-rgb), 0.18);
+  }
+  .hero-fallback.visible { display: flex; }
+  .hero-fallback-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.9;
+    display: none;
+  }
+  .hero-fallback.has-source .hero-fallback-img { display: block; }
+  .hero-fallback-badge {
+    position: relative;
+    z-index: 2;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(var(--card-accent-rgb), 0.85);
+    background: rgba(7, 10, 16, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: #fef3c7;
+    box-shadow: 0 0 26px rgba(var(--card-accent-rgb), 0.45);
+  }
+  .hero-fallback.has-source .hero-fallback-badge,
+  .hero-fallback.has-source .hero-fallback-title,
+  .hero-fallback.has-source .hero-fallback-code {
+    display: none;
+  }
+  .hero-fallback-title {
+    position: relative;
+    z-index: 2;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #f8fafc;
+  }
+  .hero-fallback-code {
+    position: relative;
+    z-index: 2;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(245, 196, 81, 0.18);
+    border: 1px solid rgba(245, 196, 81, 0.5);
+    color: #fde68a;
+    font-weight: 700;
+  }
+  .hero-fallback-note {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(7, 10, 16, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(248, 250, 252, 0.84);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Official Digimon TCG Styled Card Back */
+  .card-back {
+    transform: rotateY(180deg) translateZ(2px);
+    overflow: hidden;
+    box-shadow:
+      0 28px 65px rgba(0, 0, 0, 0.82),
+      0 0 0 1px rgba(255, 255, 255, 0.16);
+    background:
+      radial-gradient(circle at 50% 45%, #1e3a8a 0%, #0f172a 60%, #050814 100%);
+    border: 6px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .card-back::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 2px solid rgba(56, 189, 248, 0.45);
+    border-radius: 8px;
+    background:
+      repeating-linear-gradient(45deg, rgba(56,189,248,0.06) 0 2px, transparent 2px 14px);
+  }
+  .back-crest {
+    position: relative;
+    width: 112px; height: 112px;
+    border-radius: 50%;
+    border: 3px solid #38bdf8;
+    background: radial-gradient(circle, rgba(56,189,248,0.35), rgba(15,23,42,0.9));
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.5), inset 0 0 20px rgba(245, 196, 81, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    color: #f5c451;
+    letter-spacing: 0.06em;
+  }
+  .back-title {
+    position: relative;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    color: #e0f2fe;
+    text-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  }
+  .back-sub {
+    position: relative;
+    font-size: 10px;
+    letter-spacing: 0.26em;
+    color: rgba(245, 196, 81, 0.8);
+  }
+
+  .card-label {
+    position: absolute;
+    bottom: -34px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 12.5px;
+    letter-spacing: 0.07em;
+    color: rgba(248, 250, 252, 0.9);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .index-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #cbd5e1;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .rarity-chip {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245, 196, 81, 0.16);
+    border: 1px solid rgba(245, 196, 81, 0.45);
+    color: #fde68a;
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     BOTTOM FINISH & CONTROL DOCK (8 RARITY FINISHES!)
+     ========================================================= */
+  .dock {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 45;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 9px 16px;
+    backdrop-filter: blur(16px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 95vw;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  .dock.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .finish-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .fin-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #cbd5e1;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .fin-btn:hover { color: #fff; border-color: rgba(255,255,255,0.28); }
+  .fin-btn.active {
+    background: linear-gradient(135deg, rgba(245,196,81,0.26), rgba(56,189,248,0.22));
+    border-color: rgba(245, 196, 81, 0.8);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .slider-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .slider-row input[type="range"] {
+    width: 74px;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  /* =========================================================
+     IMMERSIVE (PURE VIEW) MODE
+     ========================================================= */
+  .btn-exit-immersive {
+    position: fixed;
+    top: 16px;
+    right: 24px;
+    z-index: 70;
+    background: rgba(15, 19, 28, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(248, 250, 252, 0.92);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.28s ease, transform 0.28s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  body.immersive .btn-exit-immersive {
+    opacity: 0.28;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  body.immersive .btn-exit-immersive:hover,
+  body.immersive .btn-exit-immersive:focus-visible {
+    opacity: 1;
+    background: rgba(34, 42, 58, 0.94);
+    border-color: rgba(245, 196, 81, 0.65);
+    outline: none;
+  }
+
+  body.immersive .topbar {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-14px);
+  }
+  body.immersive .dock,
+  body.immersive .dock.visible {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(18px);
+  }
+  body.immersive .hero-nav,
+  body.immersive .cards-stage.has-active .hero-nav {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.86);
+  }
+  body.immersive .card-label {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px);
+  }
+  body.immersive .pack-cta {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+  }
+  /* In Pure View mode, hide top 6-card upright deck cleanly — peeks back when hovering top edge! */
+  body.immersive .card-strip-wrap {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-32px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 65;
+  }
+  body.immersive.strip-peek .card-strip-wrap {
+    opacity: 0.96;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  body.immersive .cards-stage {
+    padding: 20px;
+    justify-content: center;
+  }
+  body.immersive .hero-stage {
+    padding: 0;
+  }
+  body.immersive .card-slot {
+    width: clamp(240px, min(76vw, 440px, calc((100vh - 110px) * 0.6667)), 460px);
+  }
+  body.immersive .card-slot.focused {
+    width: clamp(260px, min(82vw, 490px, calc((100vh - 70px) * 0.6667)), 500px);
+  }
+
+  @media (max-width: 720px) {
+    .topbar { top: 10px; left: 14px; right: 14px; }
+    .brand p { display: none; }
+    .cards-stage {
+      padding: 54px 10px 118px;
+    }
+    .card-strip-wrap {
+      padding: 8px 18px 10px;
+      border-radius: 16px;
+    }
+    .card-strip {
+      padding: 8px 8px 6px;
+    }
+    .strip-card { width: 60px; }
+    .strip-card + .strip-card { margin-left: -20px; }
+    .deck-active-indicator { width: 22px; bottom: -7px; }
+    .hero-nav { display: none; }
+    .card-slot {
+      width: clamp(175px, min(68vw, 280px, calc((100vh - 335px) * 0.6667)), 290px);
+    }
+    .card-slot.focused {
+      width: clamp(195px, min(78vw, 320px, calc((100vh - 285px) * 0.6667)), 330px);
+    }
+    body.immersive .cards-stage { padding: 16px; }
+    body.immersive .card-slot { width: min(78vw, 340px, calc((100vh - 100px) * 0.6667)); }
+    body.immersive .card-slot.focused { width: min(86vw, 380px, calc((100vh - 64px) * 0.6667)); }
+  }
+  .draw-flight-card.is-hidden {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .draw-flight-card.is-hidden::after {
+    animation: none;
+  }
+</style>
+<link rel="stylesheet" href="css/pack-realism.css?v=9" />
+</head>
+<body>
+
+<canvas id="burstCanvas"></canvas>
+<div class="draw-flight-layer" id="drawFlightLayer" aria-hidden="true"></div>
+<div class="hero-aura" id="heroAura"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-orb"><img src="assets/taichi-avatar.png?v=1" alt="太一" /></div>
+    <div>
+      <h1>数码宝贝卡册</h1>
+      <p>BLAST ACE BT-14 · 6-CARD BOOSTER · NANO BANANA 3</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="btnSfx" aria-pressed="false" title="开启/关闭拆包与抽卡音效">🔊 音效</button>
+    <button class="btn" id="btnImmersive" aria-pressed="false" title="隐藏页面其他按钮、底栏与顶部层叠卡牌，仅保留纯净闪卡 (快捷键 H)">👁 纯享模式</button>
+    <button class="btn" id="btnRepack" style="display:none">🔄 再拆一包</button>
+    <button class="btn" id="btnFlipCard" style="display:none">🃏 翻看卡背</button>
+    <button class="btn" id="btnFoldCard" style="display:none" title="收起当前大图，回到顶部层叠卡牌待选态">📥 收起卡面</button>
+  </div>
+</header>
+
+<button class="btn-exit-immersive" id="btnExitImmersive" title="退出纯享模式 (快捷键 H / Esc)">退出纯享 (H)</button>
+
+<!-- ====== STAGE 1: INTERACTIVE BOOSTER PACK ====== -->
+<section class="pack-stage" id="packStage">
+  <div class="pack-3d-wrap" id="packWrap">
+    <div class="pack-body" id="packBody">
+      <div class="pack-edge-depth" aria-hidden="true"></div>
+      <div class="pack-inner-pouch" aria-hidden="true">
+        <div class="pack-cards-peek">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="pack-top-flap" id="packTopFlap">
+        <div class="pack-crimp-top" aria-hidden="true"></div>
+        <span class="pack-tear-notch-l" aria-hidden="true"></span>
+        <span class="pack-tear-notch-r" aria-hidden="true"></span>
+        <img src="assets/pack-cover.webp?v=2" alt="Pack Top" />
+        <div class="pack-flap-sheen" aria-hidden="true"></div>
+      </div>
+      <div class="pack-main">
+        <img src="assets/pack-cover.webp?v=2" alt="Digimon Booster Pack" />
+        <div class="pack-crimp-bottom" aria-hidden="true"></div>
+      </div>
+      <div class="pack-volume" aria-hidden="true"></div>
+      <div class="pack-brushed-foil" aria-hidden="true"></div>
+      <div class="pack-foil" aria-hidden="true"></div>
+
+      <!-- Drag-to-Tear Top Seam -->
+      <div class="tear-zone" id="tearZone" title="向右拖动撕开卡包">
+        <div class="tear-line"></div>
+        <div class="tear-progress" id="tearProgress"></div>
+        <div class="tear-handle" id="tearHandle">✂</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pack-cta">
+    <p>按住顶部金色虚线 <strong>向右滑动撕开卡包</strong>，抽出 6 张 BT-14 补充包 2.5D 镭射闪卡</p>
+    <button class="btn-open-now" id="btnOpenNow">✨ 一键撕开卡包</button>
+  </div>
+</section>
+
+<!-- ====== STAGE 2: TOP 6-CARD UPRIGHT LAYERED FRONT DECK + SINGLE SHARED WEBGL HERO STAGE ====== -->
+<main class="cards-stage" id="cardsStage">
+  <!-- Top 6-Card 3D Upright Layered Front-Face Card Deck -->
+  <nav class="card-strip-wrap" id="cardStripWrap" aria-label="已拆出的 6 张竖立层叠正面卡牌">
+    <div class="card-strip" id="cardStrip" role="tablist"></div>
+  </nav>
+
+  <!-- Center Large Hero 2.5D Holo Stage -->
+  <section class="hero-stage" id="heroStage">
+    <div class="draw-landing-ring" id="drawLandingRing" aria-hidden="true"></div>
+    <!-- Clean Idle Stage Prompt before selecting any standing card -->
+    <div class="hero-idle-prompt" id="heroIdlePrompt" aria-live="polite">
+      <div class="idle-altar" aria-hidden="true">
+        <div class="idle-ring-outer"></div>
+        <div class="idle-ring-inner"></div>
+        <div class="idle-card-ghost"></div>
+      </div>
+      <div class="idle-title">点击或悬停上方层叠卡牌 · 展开 2.5D 镭射大图</div>
+      <div class="idle-sub">悬停抽起端详 · 点击展开裸眼 3D 破框大卡 · 快捷键 1~6 / ← →</div>
+    </div>
+
+    <button class="hero-nav prev" id="btnPrevCard" aria-label="上一张卡牌" title="上一张 (←)">‹</button>
+
+    <div class="card-slot" id="heroSlot">
+      <div class="holo-3d" id="heroHolo3d">
+        <div class="card-face card-front">
+          <canvas id="gl-hero"></canvas>
+          <div class="hero-fallback" id="heroFallback">
+            <img class="hero-fallback-img" id="heroFallbackImg" alt="" />
+            <div class="hero-fallback-badge" id="heroFallbackBadge">DG</div>
+            <div class="hero-fallback-title" id="heroFallbackTitle">亚古兽 · Agumon</div>
+            <div class="hero-fallback-code" id="heroFallbackCode">BT14-007 ★ SR</div>
+            <div class="hero-fallback-note">2K 分层图加载占位 · 素材合并后自动激活 2.5D 镭射</div>
+          </div>
+        </div>
+        <div class="card-face card-back">
+          <div class="back-crest">DG</div>
+          <div class="back-title">DIGIMON</div>
+          <div class="back-sub">CARD GAME · OFFICIAL</div>
+        </div>
+      </div>
+      <div class="card-label" id="heroLabel">
+        <span class="index-pill" id="heroIndex">1 / 6</span>
+        <span id="heroName">亚古兽 · Agumon</span>
+        <span class="rarity-chip" id="heroRarity">BT14-007 ★ SR</span>
+      </div>
+    </div>
+
+    <button class="hero-nav next" id="btnNextCard" aria-label="下一张卡牌" title="下一张 (→)">›</button>
+  </section>
+</main>
+
+<!-- ====== BOTTOM 8-FINISH RARITY DOCK ====== -->
+<div class="dock" id="dock">
+  <div class="finish-row" id="finishRow">
+    <button class="fin-btn active" data-fin="0">经典 HDR 镭射 (holo-card)</button>
+    <button class="fin-btn" data-fin="1">金字 UR</button>
+    <button class="fin-btn" data-fin="2">秘闪 Secret</button>
+    <button class="fin-btn" data-fin="3">浮雕 Ultimate</button>
+    <button class="fin-btn" data-fin="4">全金 Gold</button>
+    <button class="fin-btn" data-fin="5">星光 Starlight</button>
+    <button class="fin-btn" data-fin="6">幽灵 Ghost</button>
+    <button class="fin-btn" data-fin="7">25周年碎钻</button>
+  </div>
+  <div class="slider-row">
+    <label>裸眼景深 <input type="range" id="slDepth" min="-1.5" max="2.5" step="0.05" value="1.7" /></label>
+    <label>轮廓泛光 <input type="range" id="slGlow" min="0" max="1.6" step="0.05" value="0.18" /></label>
+    <label>镭射强度 <input type="range" id="slFoil" min="0" max="2.0" step="0.05" value="0.70" /></label>
+    <label>星芒闪烁 <input type="range" id="slSparkle" min="0" max="2.0" step="0.05" value="1.15" /></label>
+    <span style="opacity:0.65">点击层叠立卡展开 / 再点收起 · 1~6 / ←→ 切卡 · 滑动卡面 2.5D 破框 · 单击放大 · 双击翻背</span>
+  </div>
+</div>
+
+<script src="js/star-sparkle.js?v=6"></script>
+<script src="js/card-sfx.js?v=1"></script>
+<script src="js/tex-optimizer.js?v=1"></script>
+<script>
+(() => {
+  // =========================================================
+  // 0. 6-CARD BT-14 BOOSTER PACK CATALOG
+  // =========================================================
+  const PACK_CARDS = [
+    {
+      id: 'agumon',
+      nameCn: '亚古兽',
+      nameEn: 'Agumon',
+      fullName: '亚古兽 · Agumon',
+      code: 'BT14-007 ★ SR',
+      tier: 'SR',
+      crest: 'AG',
+      bgMode: 0,
+      accentHex: '#f97316',
+      accentRgb: '249, 115, 22'
+    },
+    {
+      id: 'gomamon',
+      nameCn: '哥玛兽',
+      nameEn: 'Gomamon',
+      fullName: '哥玛兽 · Gomamon',
+      code: 'BT14-020 ★ SR',
+      tier: 'SR',
+      crest: 'GM',
+      bgMode: 1,
+      accentHex: '#38bdf8',
+      accentRgb: '56, 189, 248'
+    },
+    {
+      id: 'gabumon',
+      nameCn: '加布兽',
+      nameEn: 'Gabumon',
+      fullName: '加布兽 · Gabumon',
+      code: 'BT2-069 ★ SR',
+      tier: 'SR',
+      crest: 'GB',
+      bgMode: 2,
+      accentHex: '#a855f7',
+      accentRgb: '168, 85, 247'
+    },
+    {
+      id: 'patamon',
+      nameCn: '巴达兽',
+      nameEn: 'Patamon',
+      fullName: '巴达兽 · Patamon',
+      code: 'BT1-048 ★ R',
+      tier: 'R',
+      crest: 'PT',
+      bgMode: 3,
+      accentHex: '#facc15',
+      accentRgb: '250, 204, 21'
+    },
+    {
+      id: 'biyomon',
+      nameCn: '比丘兽',
+      nameEn: 'Biyomon',
+      fullName: '比丘兽 · Biyomon',
+      code: 'BT11-007 ★ U',
+      tier: 'U',
+      crest: 'BY',
+      bgMode: 4,
+      accentHex: '#fb7185',
+      accentRgb: '251, 113, 133'
+    },
+    {
+      id: 'gatomon',
+      nameCn: '迪路兽',
+      nameEn: 'Gatomon',
+      fullName: '迪路兽 · Gatomon',
+      code: 'BT15-034 ★ R',
+      tier: 'R',
+      crest: 'GT',
+      bgMode: 5,
+      accentHex: '#e879f9',
+      accentRgb: '232, 121, 249'
+    }
+  ];
+
+  // =========================================================
+  // 1. SHARED SINGLE-CONTEXT WEBGL1 HDR 2.5D HOLO CARD ENGINE
+  //    (Pre-caches all 6 cards' 5 texture layers on 1 GL context
+  //     and swaps bound texture sets instantaneously at 60fps!)
+  // =========================================================
+  const VERT_SRC = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+  const BLUR_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uSrc;
+    uniform vec2 uStep;
+    vec3 decodeHDR(vec4 c) { return c.rgb * c.a * 64.0; }
+    vec4 encodeHDR(vec3 c) {
+      float m = clamp(ceil(max(max(c.r, c.g), c.b) / 64.0 * 255.0) / 255.0, 1.0 / 255.0, 1.0);
+      return vec4(c / (64.0 * m), m);
+    }
+    void main() {
+      vec3 c = vec3(0.0);
+      float total = 0.0;
+      for (int i = -4; i <= 4; i++) {
+        float f = float(i);
+        float w = exp(-f * f / 8.0);
+        c += decodeHDR(texture2D(uSrc, vUv + uStep * f)) * w;
+        total += w;
+      }
+      gl_FragColor = encodeHDR(c / total);
+    }
+  `;
+
+  const STAR_SPARKLE_GLSL = (window.DIGIMON_STAR_SPARKLE && window.DIGIMON_STAR_SPARKLE.glslHelpers)
+    ? window.DIGIMON_STAR_SPARKLE.glslHelpers
+    : `vec3 calcStarSparkle(vec2 uv, vec2 viewDir, float time, float subjectMask, float cardMask, float intensity) { return vec3(0.0); }`;
+
+  const FRAG_SRC = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uArt, uBg, uUi, uBloomNear, uBloomWide, uStr, uAvatar;
+    uniform vec2 uView;
+    uniform float uCardAspect, uDepth, uGlow, uFoil, uFinish, uTime, uPass, uPixelW, uBgMode, uSurge, uSparkle;
+
+    const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+    const vec3 GOLD = vec3(1.0, 0.78, 0.34);
+    const vec3 SILVER = vec3(0.86, 0.90, 0.98);
+
+    vec4 encodeHDR(vec3 c) {
+      float m = clamp(ceil(max(max(c.r, c.g), c.b) / 64.0 * 255.0) / 255.0, 1.0 / 255.0, 1.0);
+      return vec4(c / (64.0 * m), m);
+    }
+    vec3 decodeHDR(vec4 c) { return c.rgb * c.a * 64.0; }
+    vec3 rainbow(float t) { return 0.52 + 0.48 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67))); }
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float vnoise(vec2 x) {
+      vec2 i = floor(x), f = fract(x);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+        f.y
+      );
+    }
+    float band(vec2 p) {
+      float f = p.x * 0.65 + p.y * 0.40 + uView.x * 1.9 + uView.y * 0.85;
+      return pow(max(0.0, 1.0 - abs(fract(f + 0.16) - 0.5) * 2.0), 3.0);
+    }
+    bool isFin(float id) { return abs(uFinish - id) < 0.5; }
+    float sampleArtAlpha(vec2 uv) {
+      float inB = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+      return texture2D(uArt, clamp(uv, 0.0, 1.0)).a * inB;
+    }
+    float sampleUiAlpha(vec2 uv) {
+      float inB = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+      return texture2D(uUi, clamp(uv, 0.0, 1.0)).a * inB;
+    }
+    float sampleAvatarAlpha(vec2 uv) {
+      float inB = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+      return texture2D(uAvatar, clamp(uv, 0.0, 1.0)).a * inB;
+    }
+
+    ${STAR_SPARKLE_GLSL}
+
+    void main() {
+      // 1.6x overscan coordinate space: card occupies [0..1] in p, outer margin is transparent for pop-out!
+      vec2 p = (vUv - 0.5) * 1.6 + 0.5;
+
+      // Rounded card silhouette SDF
+      vec2 edge = abs((p - 0.5) * vec2(1.0, uCardAspect)) - (vec2(0.5, uCardAspect * 0.5) - vec2(0.045));
+      float edgeDist = length(max(edge, 0.0)) + min(max(edge.x, edge.y), 0.0) - 0.045;
+      float cardMask = 1.0 - smoothstep(-uPixelW, uPixelW, edgeDist);
+
+      // Smooth saturating pop-out curve multiplied by slide-driven uSurge (0 at rest -> 1 on swipe)
+      float pop = max(uDepth, 0.0);
+      float popEase = 1.0 - exp(-pop * 0.72);
+      float surge = max(uSurge, 0.0);
+      float surgeClamped = clamp(uSurge, 0.0, 1.0);
+      float dynPop = popEase * surge;
+
+      // Dynamic break-out silhouette: strictly inside rounded card at rest (uSurge=0),
+      // expanding smoothly outside card borders as uSurge rises!
+      float maxBreakDist = 0.58 * clamp(dynPop, 0.0, 1.1);
+      float breakMask = uDepth > 0.0
+        ? (1.0 - smoothstep(maxBreakDist - uPixelW * 2.0, maxBreakDist + uPixelW * 2.0, edgeDist))
+        : cardMask;
+      float fgMask = mix(cardMask, breakMask, smoothstep(0.0, 0.16, surgeClamped));
+
+      // ====== 4-TIER GLASSES-FREE 3D PARALLAX (DYNAMIC SURGE DRIVEN) ======
+      // Tier 1 (Deep Recessed Background inside diorama box):
+      float bgScale = mix(0.90, 0.68, surgeClamped);
+      vec2 b = (p - 0.5) * bgScale + 0.5 + uView * (0.05 + 0.23 * surgeClamped);
+
+      // Animate background Digimon & environment per card!
+      if (uBgMode < 0.5) {
+        // Agumon BG: Koromon floats & gently breathes on right-mid (around b.x ~ 0.82, b.y ~ 0.50 in GL flipY coords)
+        vec2 kDelta = b - vec2(0.82, 0.50);
+        float kDist = length(kDelta * vec2(1.0, 1.32));
+        float kMask = smoothstep(0.30, 0.05, kDist);
+        float kBreath = 1.0 + sin(uTime * 2.4) * 0.028 * kMask;
+        b = vec2(0.82, 0.50) + kDelta / kBreath;
+        b.y += sin(uTime * 2.5) * 0.012 * kMask;
+        b.x += cos(uTime * 1.8) * 0.006 * kMask;
+      } else if (uBgMode < 1.5) {
+        // Gomamon BG: Swimming fish school + ocean wave ripple!
+        float waveX = sin(b.y * 13.0 + uTime * 2.5) * 0.006 + cos(b.x * 9.5 - uTime * 2.0) * 0.0045;
+        float waveY = sin(b.x * 8.5 + uTime * 2.2) * 0.007 + cos(b.y * 11.0 - uTime * 1.6) * 0.003;
+        b.x += waveX;
+        b.y += waveY;
+      } else {
+        // Gabumon / Patamon / Biyomon / Gatomon: gentle atmospheric drift
+        float driftX = sin(b.y * 7.5 + uTime * 1.6 + uBgMode) * 0.0022;
+        float driftY = cos(b.x * 6.5 - uTime * 1.4 + uBgMode * 0.7) * 0.0022;
+        b.x += driftX;
+        b.y += driftY;
+      }
+
+      // Tier 2 (Dynamic Surge Pop-Out Foreground Monster):
+      float monBob = sin(uTime * 2.1 + uBgMode * 1.7) * 0.0045 * surgeClamped;
+      float monPulse = 1.0 + sin(uTime * 2.1 + uBgMode * 1.7 - 0.6) * 0.005 * surgeClamped;
+      float monScale = (1.0 + 0.241 * dynPop) * monPulse;
+      vec2 monPivot = vec2(0.5, 0.42);
+      vec2 monLift = vec2(0.0, 0.058 * dynPop + monBob);
+      vec2 monShift = uView * (uDepth < 0.0 ? 0.07 * uDepth * surgeClamped : 0.27 * dynPop);
+      vec2 a = (p - monLift - monShift - monPivot) / monScale + monPivot;
+
+      // Tier 3 (Floating UI & Text Plate): flush at rest, subtle floating parallax on swipe
+      vec2 u = p - uView * (0.075 * dynPop);
+
+      // Tier 4 (Bottom-Left Inherited Effect Mini Avatar):
+      vec2 avPivot = vec2(0.135, 0.068);
+      float avScale = 1.0 + 0.255 * dynPop;
+      vec2 avLift = vec2(0.0, 0.012 * dynPop);
+      vec2 avShift = uView * (uDepth < 0.0 ? 0.03 * uDepth * surgeClamped : 0.130 * dynPop);
+      vec2 avUv = (p - avLift - avShift - avPivot) / avScale + avPivot;
+
+      // Sample Background (clipped inside rounded card)
+      vec4 bg = texture2D(uBg, clamp(b, 0.002, 0.998));
+      bg.a *= cardMask;
+
+      // Subtle elemental ambient particles on background
+      if (cardMask > 0.01) {
+        vec2 pCell = floor((p + vec2(0.0, -uTime * 0.08)) * vec2(26.0, 38.0));
+        float pRnd = hash(pCell);
+        if (pRnd > 0.965) {
+          vec2 fCell = fract((p + vec2(0.0, -uTime * 0.08)) * vec2(26.0, 38.0)) - 0.5;
+          float spark = smoothstep(0.32, 0.0, length(fCell)) * (0.45 + 0.55 * sin(uTime * 5.0 + pRnd * 40.0));
+          vec3 sparkCol = vec3(0.95, 0.85, 1.0);
+          if (uBgMode < 0.5) sparkCol = vec3(1.0, 0.65, 0.22);
+          else if (uBgMode < 1.5) sparkCol = vec3(0.75, 0.95, 1.0);
+          else if (uBgMode < 2.5) sparkCol = vec3(0.72, 0.66, 1.0);
+          else if (uBgMode < 3.5) sparkCol = vec3(1.0, 0.88, 0.45);
+          else if (uBgMode < 4.5) sparkCol = vec3(1.0, 0.56, 0.72);
+          bg.rgb += sparkCol * spark * 0.72;
+        }
+      }
+
+      // Sample Monster (strictly clipped to card at rest; breaks outside border dynamically with uSurge)
+      vec4 ch = texture2D(uArt, clamp(a, 0.0, 1.0));
+      ch.a *= step(0.0, a.x) * step(a.x, 1.0) * step(0.0, a.y) * step(a.y, 1.0) * fgMask;
+
+      // 9-tap soft feathered 3D cast shadow of lunging monster onto deep recessed background (driven by uSurge!)
+      vec2 shOffset = uView * (0.155 * dynPop + 0.02 * surgeClamped) + vec2(-0.022, 0.054) * dynPop;
+      vec2 shBase = a + shOffset;
+      float shR1 = 0.004 + 0.016 * dynPop;
+      float shR2 = 0.008 + 0.032 * dynPop;
+      float shSum = sampleArtAlpha(shBase) * 0.24
+        + (sampleArtAlpha(shBase + vec2( shR1,  shR1))
+         + sampleArtAlpha(shBase + vec2(-shR1,  shR1))
+         + sampleArtAlpha(shBase + vec2( shR1, -shR1))
+         + sampleArtAlpha(shBase + vec2(-shR1, -shR1))) * 0.11
+        + (sampleArtAlpha(shBase + vec2( shR2,  0.0))
+         + sampleArtAlpha(shBase + vec2(-shR2,  0.0))
+         + sampleArtAlpha(shBase + vec2( 0.0,   shR2))
+         + sampleArtAlpha(shBase + vec2( 0.0,  -shR2))) * 0.08;
+      float monShadow = clamp(shSum, 0.0, 1.0) * cardMask * (0.80 * smoothstep(0.0, 0.95, surgeClamped) * (0.35 + 0.65 * popEase));
+      bg.rgb = mix(bg.rgb, bg.rgb * vec3(0.08, 0.10, 0.18), monShadow);
+
+      // Deep recessed diorama box shadow on all 4 inner walls + directional frame overhang shadow
+      float innerAO = smoothstep(-0.15, 0.0, edgeDist) * (0.24 + 0.24 * surgeClamped)
+                    + smoothstep(-0.045, 0.0, edgeDist) * (0.20 + 0.14 * surgeClamped);
+      vec2 wallP = p - uView * (0.048 * surgeClamped) + vec2(0.0, 0.024 * surgeClamped);
+      vec2 wallEdge = abs((wallP - 0.5) * vec2(1.0, uCardAspect)) - (vec2(0.5, uCardAspect * 0.5) - vec2(0.045));
+      float wallDist = length(max(wallEdge, 0.0)) + min(max(wallEdge.x, wallEdge.y), 0.0) - 0.045;
+      float wallShadow = smoothstep(-0.075, 0.015, wallDist) * (0.14 + 0.28 * surgeClamped);
+      float innerShade = clamp(innerAO + wallShadow, 0.0, 0.80) * cardMask;
+      bg.rgb *= (1.0 - innerShade * 0.78);
+
+      // Crisp metallic card rim bevel tucked BEHIND the protruding monster for instant pop-out frame reference
+      float rimBand = smoothstep(-0.018, -0.005, edgeDist) * (1.0 - smoothstep(-0.004, 0.002, edgeDist)) * cardMask;
+      float rimCatch = 0.42 + 0.58 * clamp(dot(normalize((p - 0.5) + vec2(0.0001, 0.0002)), normalize(uView + vec2(0.25, 0.45))), 0.0, 1.0);
+      bg.rgb += mix(vec3(0.55, 0.72, 0.92), GOLD, 0.45) * rimBand * rimCatch * 0.42;
+
+      float baseAlpha = cardMask + (1.0 - cardMask) * ch.a;
+      vec3 base = mix(bg.rgb * cardMask, ch.rgb, ch.a);
+
+      // Sample Floating UI Plate (with its own rounded mask & surge-driven 5-tap stereo drop shadow!)
+      vec4 uiTex = texture2D(uUi, clamp(u, 0.0, 1.0));
+      float um = uiTex.a * step(0.0, u.x) * step(u.x, 1.0) * step(0.0, u.y) * step(u.y, 1.0);
+      vec2 uiEdge = abs((u - 0.5) * vec2(1.0, uCardAspect)) - (vec2(0.5, uCardAspect * 0.5) - vec2(0.045));
+      float uiDist = length(max(uiEdge, 0.0)) + min(max(uiEdge.x, uiEdge.y), 0.0) - 0.045;
+      float uiMask = 1.0 - smoothstep(-uPixelW, uPixelW, uiDist);
+      um *= uiMask * fgMask;
+
+      // Crisp 5-tap floating drop-shadow of UI text & rings onto card & monster behind it (scales with uSurge)
+      vec2 uiShUv = u + uView * (0.042 * dynPop + 0.008 * surgeClamped) + vec2(-0.008, 0.016) * dynPop;
+      float uiR = 0.003 + 0.0045 * dynPop;
+      float uiShSum = sampleUiAlpha(uiShUv) * 0.36
+        + (sampleUiAlpha(uiShUv + vec2( uiR,  uiR))
+         + sampleUiAlpha(uiShUv + vec2(-uiR,  uiR))
+         + sampleUiAlpha(uiShUv + vec2( uiR, -uiR))
+         + sampleUiAlpha(uiShUv + vec2(-uiR, -uiR))) * 0.16;
+      float uiSh = clamp(uiShSum, 0.0, 1.0) * baseAlpha * (0.58 * smoothstep(0.0, 0.92, surgeClamped) * (0.4 + 0.6 * popEase));
+      base *= (1.0 - uiSh);
+
+      // Sample Bottom-Left Mini Avatar (if present; 1x1 transparent placeholder yields avm = 0)
+      vec4 avTex = texture2D(uAvatar, clamp(avUv, 0.0, 1.0));
+      float avm = avTex.a * step(0.0, avUv.x) * step(avUv.x, 1.0) * step(0.0, avUv.y) * step(avUv.y, 1.0) * fgMask;
+
+      float baseWithUiAlpha = clamp(baseAlpha + (1.0 - baseAlpha) * um, 0.0, 1.0);
+      float finalAlpha = clamp(baseWithUiAlpha + (1.0 - baseWithUiAlpha) * avm, 0.0, 1.0);
+      if (finalAlpha <= 0.001) {
+        gl_FragColor = uPass > 0.5 ? encodeHDR(vec3(0.0)) : vec4(0.0);
+        return;
+      }
+
+      // ====== CLEAR & TRANSLUCENT HOLO-CARD SPECTRUM + SUBJECT CLARITY PROTECTION ======
+      float phase = p.x * 0.62 + p.y * 0.36 + uView.x * 1.9 + uView.y * 0.8;
+      vec3 spectrum = rainbow(phase * 2.2);
+      float light = band(p);
+      float micro = pow(hash(floor(p * vec2(620.0, 868.0))), 28.0);
+      float line = texture2D(uStr, clamp(a, 0.0, 1.0)).a * ch.a;
+      float envelope = smoothstep(0.025, 0.42, light);
+
+      // Subject Clarity Protection weights:
+      float bgOnly = 1.0 - ch.a;
+      float holoW = mix(0.80, 0.22, ch.a);
+      float sparkW = mix(0.84, 0.18, ch.a);
+      float tintW = mix(0.76, 0.26, ch.a);
+
+      // Default Mode 0: Classic HDR Holo + Starburst + Micro-Sparkle (Translucent Balance)
+      if (isFin(0.0)) {
+        vec3 holoMod = base * (0.76 + spectrum * 0.44) + spectrum * (0.07 * bgOnly + 0.015 * ch.a) * baseAlpha;
+        base = mix(base, holoMod, clamp(light * 0.56 * holoW * uFoil, 0.0, 0.75));
+        vec2 cell = fract(p * vec2(24.0, 34.0)) - 0.5;
+        float seed = hash(floor(p * vec2(24.0, 34.0)));
+        float star = pow(max(0.0, 1.0 - abs(cell.x) * 18.0), 14.0) * pow(max(0.0, 1.0 - abs(cell.y) * 2.0), 6.0)
+                   + pow(max(0.0, 1.0 - abs(cell.y) * 18.0), 14.0) * pow(max(0.0, 1.0 - abs(cell.x) * 2.0), 6.0);
+        base += spectrum * (star * step(0.962, seed) * light * 0.72 + micro * light * 0.16) * uFoil * bgOnly * cardMask;
+      }
+      // 1: Ultra Rare Gold
+      else if (isFin(1.0)) {
+        base += GOLD * light * 0.36 * uFoil * mix(0.82, 0.22, ch.a);
+        base += spectrum * light * 0.20 * uFoil * mix(0.80, 0.18, ch.a) * cardMask;
+      }
+      // 2: Secret Rare Diagonal Grating
+      else if (isFin(2.0)) {
+        float g1 = 0.5 + 0.5 * sin((p.x * 260.0 + p.y * 260.0) + uView.x * 28.0);
+        float g2 = 0.5 + 0.5 * sin((p.x * 260.0 - p.y * 260.0) - uView.y * 28.0);
+        base += spectrum * (0.28 * pow(g1 * g2, 1.5) * sparkW + 0.24 * light * holoW) * uFoil;
+      }
+      // 3: Ultimate Rare Embossed Relief
+      else if (isFin(3.0)) {
+        float rings = 0.5 + 0.5 * sin(length((p - 0.5) * vec2(1.0, 1.5)) * 180.0 - uView.x * 18.0);
+        base = mix(base, base * 0.90 + GOLD * 0.30 * rings * light, clamp(0.54 * tintW * uFoil, 0.0, 0.72));
+      }
+      // 4: Premium Gold Leaf
+      else if (isFin(4.0)) {
+        float luma = dot(base, LUMA);
+        float brush = vnoise(vec2(p.x * 140.0, p.y * 12.0));
+        vec3 goldTint = mix(vec3(0.32, 0.22, 0.06), GOLD * 1.18, luma);
+        base = mix(base, goldTint * (0.86 + 0.26 * brush), clamp(0.60 * tintW * uFoil, 0.0, 0.72));
+        base += GOLD * light * 0.40 * holoW * uFoil;
+      }
+      // 5: Starlight Rare
+      else if (isFin(5.0)) {
+        float gh = pow(0.5 + 0.5 * sin(p.y * 280.0 + uView.y * 22.0), 6.0);
+        float gv = pow(0.5 + 0.5 * sin(p.x * 220.0 + uView.x * 22.0), 6.0);
+        float st = pow(vnoise(p * 42.0 + uView * 4.0), 5.4) * 2.2;
+        base += spectrum * (0.22 * (gh + gv) * sparkW + 0.24 * light * holoW) * uFoil;
+        base += (vec3(1.0) * 0.65 + spectrum * 0.35) * st * uFoil * mix(0.84, 0.18, ch.a) * cardMask;
+      }
+      // 6: Ghost Rare
+      else if (isFin(6.0)) {
+        float luma = dot(base, LUMA);
+        vec3 gCol = mix(vec3(0.16, 0.20, 0.28), SILVER * 1.12, pow(luma, 0.88));
+        float ghostAmt = clamp(0.86 * mix(0.80, 0.28, ch.a) * uFoil, 0.0, 0.82);
+        base = mix(base, gCol + spectrum * (0.26 * light * holoW + 0.12 * line), ghostAmt);
+      }
+      // 7: Quarter Century Crushed Diamond
+      else if (isFin(7.0)) {
+        vec2 cId = floor(p * vec2(78.0, 118.0));
+        float rnd = hash(cId);
+        float tw = pow(0.5 + 0.5 * sin(rnd * 62.8 + dot(uView, vec2(14.0, -10.0)) + uTime * 2.4), 9.0);
+        float dia = tw * step(0.56, rnd);
+        base += spectrum * light * 0.24 * holoW * uFoil;
+        base += (vec3(1.0) * 0.50 + rainbow(rnd * 2.5 + phase) * 0.65) * dia * 1.25 * sparkW * uFoil;
+      }
+
+      // Composite Floating UI Plate ON TOP with crisp subtle metallic sheen
+      vec3 uiRgb = uiTex.rgb + mix(GOLD, spectrum, 0.35) * light * 0.14 * uFoil;
+      base = mix(base, uiRgb, um);
+
+      // Independent 5-tap soft stereo drop shadow for Bottom-Left Mini Avatar onto UI & card
+      vec2 avShUv = avUv + uView * (0.048 * dynPop + 0.006 * surgeClamped) + vec2(-0.008, 0.014) * dynPop;
+      float avR = 0.003 + 0.0055 * dynPop;
+      float avShSum = sampleAvatarAlpha(avShUv) * 0.36
+        + (sampleAvatarAlpha(avShUv + vec2( avR,  avR))
+         + sampleAvatarAlpha(avShUv + vec2(-avR,  avR))
+         + sampleAvatarAlpha(avShUv + vec2( avR, -avR))
+         + sampleAvatarAlpha(avShUv + vec2(-avR, -avR))) * 0.16;
+      float avSh = clamp(avShSum, 0.0, 1.0) * baseWithUiAlpha * (0.58 * smoothstep(0.0, 0.90, surgeClamped) * (0.4 + 0.6 * popEase));
+      base *= (1.0 - avSh);
+
+      // Composite Bottom-Left Mini Avatar ON TOP of UI with subject-protected sheen
+      vec3 avRgb = avTex.rgb + mix(GOLD, spectrum, 0.45) * light * 0.11 * uFoil;
+      base = mix(base, avRgb, avm);
+
+      // Glass Specular Glare (attenuated over subject & avatar so faces stay razor sharp)
+      float glare = pow(max(0.0, 1.0 - length((p - vec2(0.5 + uView.x, 0.6 + uView.y)) * vec2(1.0, 0.75))), 5.0);
+      float glareMask = mix(1.0, 0.25, max(ch.a, avm));
+      base += vec3(glare * 0.09 * uFoil * glareMask) * finalAlpha;
+      base /= max(finalAlpha, 0.0001);
+
+      // Soft highlight roll-off above 0.85 to prevent overexposed whiteout while keeping colors vibrant
+      vec3 knee = max(base - vec3(0.85), vec3(0.0));
+      base = min(base, vec3(0.85)) + knee / (vec3(1.0) + knee * 1.35);
+
+      // Multi-color Star Sparkle Shader Hook (aligned with cardMask + subtle view parallax depth)
+      vec2 bgUV = p + uView * 0.032;
+      vec3 starSparkle = calcStarSparkle(bgUV, uView, uTime, ch.a, cardMask, uSparkle);
+
+      // Refined HDR Contour Emission (tuned down to 18.0 for crisp, non-blinding rim glow)
+      vec3 emitColor = isFin(4.0) ? GOLD : (spectrum * 0.85 + vec3(0.15));
+      vec3 contourEmit = emitColor * line * envelope * uFoil * 18.0 * uGlow;
+      contourEmit *= (1.0 - um) * (1.0 - avm) * fgMask;
+      // Pass bright prismatic star sparkle peaks softly into HDR Bloom for dreamy multi-color glow
+      vec3 sparkleBloom = max(starSparkle - vec3(0.42), vec3(0.0)) * 1.45 * cardMask * (1.0 - um) * (1.0 - avm);
+      vec3 emission = contourEmit + sparkleBloom * 0.45;
+
+      if (uPass > 0.5) {
+        gl_FragColor = encodeHDR(max(contourEmit - vec3(1.0), vec3(0.0)) + sparkleBloom);
+        return;
+      }
+
+      // Main Pass: composite multi-color star sparkles after finish overlay & before final tone-map
+      base += starSparkle * mix(1.0, 0.50, max(um, avm));
+
+      // Two-Scale HDR Bloom Composition + Soft-Knee Tone Mapping
+      vec3 bloom = decodeHDR(texture2D(uBloomNear, vUv)) * 0.48 + decodeHDR(texture2D(uBloomWide, vUv)) * 0.65;
+      float sparkleLuma = clamp(dot(starSparkle, LUMA), 0.0, 1.0);
+      bloom *= fgMask * (1.0 - um) * (1.0 - avm) * (0.34 + 0.66 * max(line, sparkleLuma * 0.60));
+
+      vec3 linear = pow(clamp(base, 0.0, 1.0), vec3(2.2));
+      vec3 hdrBoost = emission * 0.30 + bloom * 0.62;
+      hdrBoost = hdrBoost / (vec3(1.0) + hdrBoost * 0.45);
+      vec3 combined = 1.0 - (1.0 - linear) * exp(-hdrBoost);
+      gl_FragColor = vec4(pow(clamp(combined, 0.0, 1.0), vec3(1.0 / 2.2)) * finalAlpha, finalAlpha);
+    }
+  `;
+
+  function createSharedHoloRenderer(canvasId, cards, onAssetStatusChange) {
+    const canvas = document.getElementById(canvasId);
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' });
+    if (!gl) return null;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+      }
+      return sh;
+    }
+    function makeProg(fSrc) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, VERT_SRC));
+      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fSrc));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        console.error('Program link error:', gl.getProgramInfoLog(p));
+      }
+      return p;
+    }
+
+    const sceneProg = makeProg(FRAG_SRC);
+    const blurProg = makeProg(BLUR_FRAG);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+
+    function use(p) {
+      gl.useProgram(p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      const loc = gl.getAttribLocation(p, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    }
+
+    function makeTex(filter) {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    }
+
+    let activeSet = null;
+    const uploadScheduler = (window.DIGIMON_TEX_OPT && typeof window.DIGIMON_TEX_OPT.createUploadScheduler === 'function')
+      ? window.DIGIMON_TEX_OPT.createUploadScheduler(() => isFlightActive)
+      : null;
+
+    function loadImgTex(url, cardId, key, statusObj) {
+      const t = makeTex(gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
+      const img = new Image();
+      img.onload = () => {
+        const uploadTask = () => {
+          const src = (window.DIGIMON_TEX_OPT && typeof window.DIGIMON_TEX_OPT.prepareUploadSource === 'function')
+            ? window.DIGIMON_TEX_OPT.prepareUploadSource(img, 1280)
+            : img;
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+          statusObj[key] = 'loaded';
+          if (onAssetStatusChange) onAssetStatusChange(cardId, statusObj);
+        };
+        const isPriority = Boolean(activeSet && activeSet.id === cardId);
+        if (uploadScheduler && typeof uploadScheduler.enqueue === 'function') {
+          uploadScheduler.enqueue(uploadTask, isPriority);
+        } else {
+          uploadTask();
+        }
+      };
+      img.onerror = () => {
+        // Keep transparent 1x1 placeholder cleanly when a layer is absent
+        statusObj[key] = 'error';
+        if (onAssetStatusChange) onAssetStatusChange(cardId, statusObj);
+      };
+      img.src = url;
+      return t;
+    }
+
+    // Pre-cache all 6 cards' 5 texture layers on this single WebGL1 context
+    const texCache = new Map();
+    cards.forEach(card => {
+      const basePath = `cards/${card.id}`;
+      const status = { art: 'loading', bg: 'loading', ui: 'loading', str: 'loading', avatar: 'loading' };
+      texCache.set(card.id, {
+        id: card.id,
+        bgMode: card.bgMode,
+        status,
+        artTex:    loadImgTex(`${basePath}/monster.webp?v=2`, card.id, 'art', status),
+        bgTex:     loadImgTex(`${basePath}/background.webp?v=2`, card.id, 'bg', status),
+        uiTex:     loadImgTex(`${basePath}/ui.webp?v=4`, card.id, 'ui', status),
+        strTex:    loadImgTex(`${basePath}/structure.webp?v=2`, card.id, 'str', status),
+        avatarTex: loadImgTex(`${basePath}/avatar.webp?v=4`, card.id, 'avatar', status)
+      });
+    });
+
+    activeSet = texCache.get(cards[0].id);
+
+    const maxTexSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+    const maxCanvasW = Math.min(2048, Math.floor(maxTexSize / 1.5));
+
+    function computeTargetWidth() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cssW = canvas.clientWidth || (canvas.parentElement ? canvas.parentElement.clientWidth * 1.6 : 0);
+      const rawW = cssW > 48 ? Math.round(cssW * dpr) : (window.innerWidth < 640 ? 768 : 1088);
+      const snapped = Math.round(rawW / 16) * 16;
+      return Math.max(768, Math.min(maxCanvasW, snapped));
+    }
+
+    // 1.6x overscan resolution (dynamically synced to enlarged hero slot & DPR)
+    canvas.width = computeTargetWidth();
+    canvas.height = Math.round(canvas.width * 1.5);
+
+    function makeTarget(scale) {
+      const w = Math.max(64, Math.round(canvas.width * scale));
+      const h = Math.max(96, Math.round(canvas.height * scale));
+      const t = makeTex(gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      const f = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      return { t, f, w, h, scale };
+    }
+
+    function resizeTarget(target) {
+      const w = Math.max(64, Math.round(canvas.width * target.scale));
+      const h = Math.max(96, Math.round(canvas.height * target.scale));
+      if (target.w === w && target.h === h) return;
+      target.w = w;
+      target.h = h;
+      gl.bindTexture(gl.TEXTURE_2D, target.t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+
+    const emFbo = makeTarget(0.5);
+    const tmpFbo = makeTarget(0.5);
+    const nearFbo = makeTarget(0.5);
+    const wideTmp = makeTarget(0.25);
+    const wideFbo = makeTarget(0.25);
+    const allTargets = [emFbo, tmpFbo, nearFbo, wideTmp, wideFbo];
+
+    use(sceneProg);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uArt'), 0);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uBg'), 1);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uUi'), 2);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uBloomNear'), 3);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uBloomWide'), 4);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uStr'), 5);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uAvatar'), 6);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uCardAspect'), 1.5);
+    const uPixelW  = gl.getUniformLocation(sceneProg, 'uPixelW');
+    gl.uniform1f(uPixelW, 1.6 / canvas.width);
+
+    const uView    = gl.getUniformLocation(sceneProg, 'uView');
+    const uDepth   = gl.getUniformLocation(sceneProg, 'uDepth');
+    const uGlow    = gl.getUniformLocation(sceneProg, 'uGlow');
+    const uFoil    = gl.getUniformLocation(sceneProg, 'uFoil');
+    const uFinish  = gl.getUniformLocation(sceneProg, 'uFinish');
+    const uTime    = gl.getUniformLocation(sceneProg, 'uTime');
+    const uPass    = gl.getUniformLocation(sceneProg, 'uPass');
+    const uBgMode  = gl.getUniformLocation(sceneProg, 'uBgMode');
+    const uSurge   = gl.getUniformLocation(sceneProg, 'uSurge');
+    const uSparkle = gl.getUniformLocation(sceneProg, 'uSparkle');
+
+    function syncSize(force = false) {
+      const targetW = computeTargetWidth();
+      const targetH = Math.round(targetW * 1.5);
+      if (targetW === canvas.width && targetH === canvas.height) {
+        return false;
+      }
+      if (!force && Math.abs(targetW - canvas.width) < 32 && Math.abs(targetH - canvas.height) < 48) {
+        return false;
+      }
+      canvas.width = targetW;
+      canvas.height = targetH;
+      for (let i = 0; i < allTargets.length; i++) {
+        resizeTarget(allTargets[i]);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      use(sceneProg);
+      gl.uniform1f(uPixelW, 1.6 / canvas.width);
+      return true;
+    }
+
+    use(blurProg);
+    gl.uniform1i(gl.getUniformLocation(blurProg, 'uSrc'), 0);
+    const uStep = gl.getUniformLocation(blurProg, 'uStep');
+
+    function bind(tex, unit) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+    }
+    function blurPass(src, dst, sx, sy) {
+      use(blurProg);
+      bind(src.t, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f);
+      gl.viewport(0, 0, dst.w, dst.h);
+      gl.uniform2f(uStep, sx / src.w, sy / src.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    return {
+      syncSize,
+      setActiveCard(cardId) {
+        const next = texCache.get(cardId);
+        if (next) activeSet = next;
+      },
+      getCardStatus(cardId) {
+        const entry = texCache.get(cardId);
+        return entry ? entry.status : null;
+      },
+      render(eyeX, eyeY, depth, glow, foil, finish, timeSec, surge, sparkle) {
+        if (!activeSet) return;
+        const { artTex, bgTex, uiTex, strTex, avatarTex, bgMode } = activeSet;
+
+        use(sceneProg);
+        bind(artTex, 0); bind(bgTex, 1); bind(uiTex, 2);
+        bind(nearFbo.t, 3); bind(wideFbo.t, 4); bind(strTex, 5);
+        bind(avatarTex, 6);
+
+        // Enhanced view vector for dramatic glasses-free 3D pop-out response
+        gl.uniform2f(uView, eyeX * 0.52, -eyeY * 0.52);
+        gl.uniform1f(uDepth, depth);
+        gl.uniform1f(uGlow, glow);
+        gl.uniform1f(uFoil, foil);
+        gl.uniform1f(uFinish, finish);
+        gl.uniform1f(uTime, timeSec);
+        gl.uniform1f(uBgMode, bgMode);
+        gl.uniform1f(uSurge, surge);
+        gl.uniform1f(uSparkle, sparkle);
+
+        // Pass 1: HDR contour emission
+        gl.uniform1f(uPass, 1.0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, emFbo.f);
+        gl.viewport(0, 0, emFbo.w, emFbo.h);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        // Two-scale Gaussian blur (Near + Wide HDR bloom)
+        blurPass(emFbo, tmpFbo, 1.3, 0);
+        blurPass(tmpFbo, nearFbo, 0, 1.3);
+        blurPass(nearFbo, wideTmp, 4.8, 0);
+        blurPass(wideTmp, wideFbo, 0, 2.6);
+
+        // Pass 2: Final composited overscan render
+        use(sceneProg);
+        bind(artTex, 0); bind(bgTex, 1); bind(uiTex, 2);
+        bind(nearFbo.t, 3); bind(wideFbo.t, 4); bind(strTex, 5);
+        bind(avatarTex, 6);
+        gl.uniform1f(uPass, 0.0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+    };
+  }
+
+  // =========================================================
+  // 2. CELEBRATION & REVEAL STAR-SPARKLE BURST CANVAS
+  // =========================================================
+  const burstCanvas = document.getElementById('burstCanvas');
+  const bCtx = burstCanvas.getContext('2d');
+  let burstParticles = [];
+  function resizeBurst() {
+    burstCanvas.width = window.innerWidth;
+    burstCanvas.height = window.innerHeight;
+  }
+  resizeBurst();
+  window.addEventListener('resize', resizeBurst);
+
+  function fireBurst(cx, cy) {
+    const colors = ['#fde047', '#38bdf8', '#f472b6', '#ffffff', '#4ade80', '#a855f7'];
+    for (let i = 0; i < 110; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 3 + Math.random() * 11.5;
+      burstParticles.push({
+        x: cx, y: cy,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 2,
+        r: 2 + Math.random() * 4,
+        color: colors[i % colors.length],
+        life: 1,
+        decay: 0.018,
+        gravity: 0.14,
+        shape: i % 5 === 0 ? 'star' : 'dot',
+        rot: Math.random() * Math.PI
+      });
+    }
+  }
+
+  function fireRevealBurst(cx, cy, accentHex) {
+    const palette = [accentHex || '#fde047', '#fde047', '#38bdf8', '#f472b6', '#ffffff', '#4ade80', '#c084fc'];
+    const ringCount = 26;
+    for (let i = 0; i < ringCount; i++) {
+      const a = (i / ringCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+      const spd = 4.6 + Math.random() * 4.8;
+      burstParticles.push({
+        x: cx + Math.cos(a) * 18,
+        y: cy + Math.sin(a) * 24,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        r: 3.4 + Math.random() * 3.8,
+        color: palette[i % palette.length],
+        life: 1,
+        decay: 0.024 + Math.random() * 0.01,
+        gravity: 0.03,
+        shape: i % 2 === 0 ? 'star' : 'dot',
+        rot: a
+      });
+    }
+  }
+
+  function drawFourPointStar(ctx, x, y, r, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    const inner = r * 0.24;
+    for (let i = 0; i < 8; i++) {
+      const rad = i % 2 === 0 ? r * 1.85 : inner;
+      const ang = (i * Math.PI) / 4;
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  let burstHasDrawn = false;
+  function stepBurst() {
+    if (burstParticles.length === 0) {
+      if (burstHasDrawn) {
+        bCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
+        burstHasDrawn = false;
+      }
+      return;
+    }
+    burstHasDrawn = true;
+    bCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
+    for (let i = burstParticles.length - 1; i >= 0; i--) {
+      const p = burstParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.975;
+      p.vy *= 0.985;
+      p.rot += 0.04;
+      p.life -= p.decay;
+      if (p.life <= 0) { burstParticles.splice(i, 1); continue; }
+      bCtx.globalAlpha = Math.max(0, p.life);
+      bCtx.fillStyle = p.color;
+      if (p.shape === 'star') {
+        drawFourPointStar(bCtx, p.x, p.y, p.r, p.rot);
+      } else {
+        bCtx.beginPath();
+        bCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bCtx.fill();
+      }
+    }
+    bCtx.globalAlpha = 1;
+  }
+
+  // =========================================================
+  // 3. DOM REFERENCES & TOP 6-CARD UPRIGHT LAYERED DECK BUILDER
+  // =========================================================
+  const packStage = document.getElementById('packStage');
+  const packWrap = document.getElementById('packWrap');
+  const packBody = document.getElementById('packBody');
+  const tearZone = document.getElementById('tearZone');
+  const tearHandle = document.getElementById('tearHandle');
+  const tearProgress = document.getElementById('tearProgress');
+  const btnOpenNow = document.getElementById('btnOpenNow');
+
+  const cardsStage = document.getElementById('cardsStage');
+  const cardStripWrap = document.getElementById('cardStripWrap');
+  const cardStrip = document.getElementById('cardStrip');
+  const drawFlightLayer = document.getElementById('drawFlightLayer');
+  const drawLandingRing = document.getElementById('drawLandingRing');
+  const heroStage = document.getElementById('heroStage');
+  const heroAura = document.getElementById('heroAura');
+  const heroSlot = document.getElementById('heroSlot');
+  const heroHolo3d = document.getElementById('heroHolo3d');
+  const heroIndexEl = document.getElementById('heroIndex');
+  const heroNameEl = document.getElementById('heroName');
+  const heroRarityEl = document.getElementById('heroRarity');
+  const heroFallback = document.getElementById('heroFallback');
+  const heroFallbackImg = document.getElementById('heroFallbackImg');
+  const heroFallbackBadge = document.getElementById('heroFallbackBadge');
+  const heroFallbackTitle = document.getElementById('heroFallbackTitle');
+  const heroFallbackCode = document.getElementById('heroFallbackCode');
+  const btnPrevCard = document.getElementById('btnPrevCard');
+  const btnNextCard = document.getElementById('btnNextCard');
+
+  const dock = document.getElementById('dock');
+  const btnSfx = document.getElementById('btnSfx');
+  const btnRepack = document.getElementById('btnRepack');
+  const btnFlipCard = document.getElementById('btnFlipCard');
+  const btnFoldCard = document.getElementById('btnFoldCard');
+  const btnImmersive = document.getElementById('btnImmersive');
+  const btnExitImmersive = document.getElementById('btnExitImmersive');
+
+  // --- Sound Effects (window.DIGIMON_SFX) safe bindings ---
+  let sfxUnlocked = false;
+  function unlockSfxOnce() {
+    if (sfxUnlocked) return;
+    sfxUnlocked = true;
+    window.removeEventListener('pointerdown', unlockSfxOnce, true);
+    window.removeEventListener('keydown', unlockSfxOnce, true);
+    if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.unlock === 'function') {
+      window.DIGIMON_SFX.unlock();
+    }
+  }
+  window.addEventListener('pointerdown', unlockSfxOnce, { capture: true, passive: true });
+  window.addEventListener('keydown', unlockSfxOnce, { capture: true });
+
+  function syncSfxButton() {
+    const muted = Boolean(
+      window.DIGIMON_SFX &&
+      typeof window.DIGIMON_SFX.isMuted === 'function' &&
+      window.DIGIMON_SFX.isMuted()
+    );
+    btnSfx.textContent = muted ? '🔇 静音' : '🔊 音效';
+    btnSfx.setAttribute('aria-pressed', String(muted));
+    btnSfx.classList.toggle('active', muted);
+  }
+  syncSfxButton();
+  btnSfx.addEventListener('click', () => {
+    unlockSfxOnce();
+    if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.toggleMute === 'function') {
+      window.DIGIMON_SFX.toggleMute();
+    }
+    syncSfxButton();
+  });
+
+  const stripEls = [];
+  let hoveredDeckIdx = -1;
+
+  function updateDeckSpread(hoverIdx) {
+    hoveredDeckIdx = hoverIdx;
+    stripEls.forEach((el, i) => {
+      el.classList.toggle('is-hovered', i === hoverIdx);
+      if (hoverIdx < 0 || i === hoverIdx) {
+        el.style.setProperty('--spread-x', '0px');
+        return;
+      }
+      const dist = Math.abs(i - hoverIdx);
+      const shift = i < hoverIdx
+        ? -(24 / Math.pow(dist, 0.75))
+        : (28 / Math.pow(dist, 0.75));
+      el.style.setProperty('--spread-x', `${shift.toFixed(1)}px`);
+    });
+  }
+
+  PACK_CARDS.forEach((card, idx) => {
+    const numStr = String(idx + 1).padStart(2, '0');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'strip-card';
+    btn.dataset.index = String(idx);
+    btn.dataset.card = card.id;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', 'false');
+    btn.setAttribute('aria-label', `第 ${numStr} 张 ${card.fullName}（${card.code}），点击展开 2.5D 镭射大图`);
+    btn.title = `${card.fullName} · ${card.code} · 点击展开 2.5D 大图 (快捷键 ${idx + 1})`;
+
+    const deckRy = -32; // Uniform strong 3D upright stacked angle
+    const deckArc = Math.pow(idx - 2.5, 2) * 0.75;
+    const deckTz = -idx * 2.0;
+    btn.style.setProperty('--deck-idx', String(idx));
+    btn.style.setProperty('--deck-ry', `${deckRy.toFixed(1)}deg`);
+    btn.style.setProperty('--deck-arc', `${deckArc.toFixed(1)}px`);
+    btn.style.setProperty('--deck-tz', `${deckTz.toFixed(1)}px`);
+    btn.style.setProperty('--deck-accent-rgb', card.accentRgb);
+    btn.style.setProperty('--pop-delay', `${(0.06 + idx * 0.075).toFixed(3)}s`);
+
+    // Authentic standing front-face card with physical edge rim & prismatic sheen
+    const cardWrap = document.createElement('div');
+    cardWrap.className = 'deck-card';
+
+    const faceImg = document.createElement('img');
+    faceImg.className = 'deck-face-img';
+    faceImg.src = `cards/${card.id}/source.webp?v=2`;
+    faceImg.alt = card.fullName;
+    faceImg.draggable = false;
+    faceImg.decoding = 'async';
+    if (typeof faceImg.decode === 'function') {
+      faceImg.decode().catch(() => {});
+    }
+    cardWrap.appendChild(faceImg);
+
+    const rim = document.createElement('span');
+    rim.className = 'deck-rim';
+    rim.setAttribute('aria-hidden', 'true');
+    cardWrap.appendChild(rim);
+
+    btn.appendChild(cardWrap);
+
+    const activeIndicator = document.createElement('span');
+    activeIndicator.className = 'deck-active-indicator';
+    activeIndicator.setAttribute('aria-hidden', 'true');
+    btn.appendChild(activeIndicator);
+
+    // Tactile hover pull-out: faces viewer cleanly while neighbors gently part
+    btn.addEventListener('mouseenter', () => {
+      if (!isPackOpen) return;
+      if (hoveredDeckIdx !== idx && window.DIGIMON_SFX && typeof window.DIGIMON_SFX.playDeckHover === 'function') {
+        window.DIGIMON_SFX.playDeckHover();
+      }
+      updateDeckSpread(idx);
+    });
+    btn.addEventListener('mouseleave', () => {
+      if (hoveredDeckIdx === idx) updateDeckSpread(-1);
+    });
+    btn.addEventListener('focus', () => {
+      if (isPackOpen) updateDeckSpread(idx);
+    });
+    btn.addEventListener('blur', () => {
+      if (hoveredDeckIdx === idx) updateDeckSpread(-1);
+    });
+
+    // Click to draw card with 3D arc flight (or glide back into its drawn slot)
+    btn.addEventListener('click', () => {
+      if (!isPackOpen) return;
+      if (activeIndex === idx) {
+        foldToIdle();
+      } else {
+        drawCardFromDeck(idx);
+      }
+    });
+
+    cardStrip.appendChild(btn);
+    stripEls.push(btn);
+  });
+
+  cardStrip.addEventListener('mouseleave', () => {
+    updateDeckSpread(-1);
+  });
+
+  // Pre-decode all 6 card face bitmaps at boot to eliminate frame-0 draw decode jank
+  const predecodedCardImages = new Map();
+  PACK_CARDS.forEach(card => {
+    const preloadImg = new Image();
+    preloadImg.decoding = 'async';
+    preloadImg.src = `cards/${card.id}/source.webp?v=2`;
+    if (typeof preloadImg.decode === 'function') {
+      preloadImg.decode().catch(() => {});
+    }
+    predecodedCardImages.set(card.id, preloadImg);
+  });
+
+  // =========================================================
+  // 4. HERO STATE, SHARED RENDERER & CARD EXPAND / FOLD
+  // =========================================================
+  const defaultSparkle = (window.DIGIMON_STAR_SPARKLE && typeof window.DIGIMON_STAR_SPARKLE.defaultIntensity === 'number')
+    ? window.DIGIMON_STAR_SPARKLE.defaultIntensity
+    : 1.15;
+
+  let activeIndex = -1; // -1 = waiting state after unpack (only standing layered front cards shown)
+  let drawnCardIdx = -1; // Index of top-deck card currently drawn out (empty slot)
+  let isFlightActive = false;
+  let pendingFlightRaf = null;
+  let activeFlightAnim = null;
+  let activeFlightEl = null;
+  let flightToken = 0;
+  let landingTimer = null;
+  let landingRingTimer = null;
+  const unlockedCards = new Set();
+  let activeFinish = 0; // Default: Classic HDR Holo
+  let depthVal = 1.7, glowVal = 0.18, foilVal = 0.70, sparkleVal = defaultSparkle;
+  let heroFocused = false;
+  let isPackOpen = false;
+  let tearing = false;
+  let isImmersive = false;
+  let stripReadyTimer = null;
+  let autoDrawFirstTimer = null;
+
+  const hero = {
+    tx: 0, ty: 0,
+    cx: 0, cy: 0,
+    prevNx: 0, prevNy: 0,
+    hasPrevPtr: false,
+    lastMoveTs: 0,
+    vel: 0,
+    activeHold: 0,
+    revealPulse: 0,
+    surge: 0,
+    surgeVel: 0,
+    hover: false,
+    flipped: false,
+    flipAng: 0
+  };
+
+  function syncHeroFallback() {
+    if (activeIndex < 0) {
+      heroFallback.classList.remove('visible', 'has-source');
+      return;
+    }
+    const card = PACK_CARDS[activeIndex];
+    const st = sharedGl ? sharedGl.getCardStatus(card.id) : { bg: 'error', art: 'error' };
+    const missingLayers = !sharedGl || (st && st.bg === 'error' && st.art === 'error');
+    heroFallback.classList.toggle('visible', missingLayers);
+    if (missingLayers) {
+      heroFallbackBadge.textContent = card.crest;
+      heroFallbackTitle.textContent = card.fullName;
+      heroFallbackCode.textContent = card.code;
+      heroFallback.classList.remove('has-source');
+      heroFallbackImg.onload = () => {
+        if (activeIndex >= 0 && PACK_CARDS[activeIndex].id === card.id) {
+          heroFallback.classList.add('has-source');
+        }
+      };
+      heroFallbackImg.onerror = () => {
+        heroFallback.classList.remove('has-source');
+      };
+      heroFallbackImg.src = `cards/${card.id}/source.webp?v=2`;
+      heroFallbackImg.alt = card.fullName;
+    }
+  }
+
+  const sharedGl = createSharedHoloRenderer('gl-hero', PACK_CARDS, (cardId) => {
+    if (activeIndex >= 0 && PACK_CARDS[activeIndex].id === cardId) {
+      syncHeroFallback();
+    }
+  });
+
+  function syncHeroCanvasResolution(force = false) {
+    if (isFlightActive && !force) return;
+    if (sharedGl) {
+      sharedGl.syncSize(force);
+    }
+  }
+
+  if (typeof ResizeObserver !== 'undefined' && sharedGl) {
+    const heroResizeObserver = new ResizeObserver(() => {
+      if (isFlightActive) return;
+      syncHeroCanvasResolution();
+    });
+    heroResizeObserver.observe(heroSlot);
+  }
+  window.addEventListener('resize', () => {
+    syncHeroCanvasResolution();
+  });
+  heroSlot.addEventListener('transitionend', e => {
+    if (e.propertyName === 'width' || e.propertyName === 'height') {
+      syncHeroCanvasResolution();
+    }
+  });
+
+  const reducedMotionQuery = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+
+  function canAnimateFlight() {
+    return Boolean(
+      drawFlightLayer &&
+      typeof Element !== 'undefined' &&
+      typeof Element.prototype.animate === 'function' &&
+      !(reducedMotionQuery && reducedMotionQuery.matches)
+    );
+  }
+
+  function clearLandingRing() {
+    clearTimeout(landingRingTimer);
+    landingRingTimer = null;
+    if (drawLandingRing) {
+      drawLandingRing.classList.remove('pulse');
+    }
+  }
+
+  function triggerLandingRing(accentHex) {
+    if (!drawLandingRing) return;
+    clearTimeout(landingRingTimer);
+    if (accentHex) {
+      drawLandingRing.style.setProperty('--ring-accent', accentHex);
+    }
+    drawLandingRing.classList.remove('pulse');
+    void drawLandingRing.offsetWidth;
+    drawLandingRing.classList.add('pulse');
+    landingRingTimer = setTimeout(() => {
+      drawLandingRing.classList.remove('pulse');
+      landingRingTimer = null;
+    }, 900);
+  }
+
+  function setFlightActive(active) {
+    const next = Boolean(active);
+    isFlightActive = next;
+    document.body.classList.toggle('is-card-flying', next);
+  }
+
+  // Single persistent reusable flight card node inside #drawFlightLayer (zero DOM churn)
+  let persistentFlightEl = null;
+  let persistentFlightImg = null;
+  function ensureFlightCardEl() {
+    if (persistentFlightEl) return persistentFlightEl;
+    if (!drawFlightLayer) return null;
+    const el = document.createElement('div');
+    el.className = 'draw-flight-card is-hidden';
+    const img = document.createElement('img');
+    img.alt = '';
+    img.draggable = false;
+    img.decoding = 'sync';
+    el.appendChild(img);
+    drawFlightLayer.appendChild(el);
+    persistentFlightEl = el;
+    persistentFlightImg = img;
+    return el;
+  }
+  ensureFlightCardEl();
+
+  function hideFlightCardEl() {
+    if (!persistentFlightEl) return;
+    persistentFlightEl.classList.add('is-hidden');
+    persistentFlightEl.style.transform = '';
+    persistentFlightEl.style.opacity = '';
+  }
+
+  function prepareFlightCardEl(card, rect, initialTransform, initialOpacity) {
+    const el = ensureFlightCardEl();
+    if (!el) return null;
+    el.style.left = `${rect.left.toFixed(2)}px`;
+    el.style.top = `${rect.top.toFixed(2)}px`;
+    el.style.width = `${rect.width.toFixed(2)}px`;
+    el.style.height = `${rect.height.toFixed(2)}px`;
+    el.style.setProperty('--flight-accent', card.accentHex);
+    el.style.setProperty('--flight-accent-rgb', card.accentRgb);
+    if (persistentFlightImg) {
+      const nextSrc = `cards/${card.id}/source.webp?v=2`;
+      if (persistentFlightImg.dataset.cardId !== card.id) {
+        persistentFlightImg.dataset.cardId = card.id;
+        persistentFlightImg.src = nextSrc;
+      }
+      persistentFlightImg.alt = card.fullName;
+    }
+    el.style.transform = initialTransform || '';
+    el.style.opacity = initialOpacity != null ? String(initialOpacity) : '';
+    el.classList.remove('is-hidden');
+    return el;
+  }
+
+  function cancelActiveFlight(options = {}) {
+    flightToken++;
+    if (landingTimer !== null) {
+      clearTimeout(landingTimer);
+      landingTimer = null;
+    }
+    if (pendingFlightRaf !== null) {
+      cancelAnimationFrame(pendingFlightRaf);
+      pendingFlightRaf = null;
+    }
+    if (activeFlightAnim) {
+      activeFlightAnim.onfinish = null;
+      activeFlightAnim.oncancel = null;
+      try { activeFlightAnim.cancel(); } catch (_) {}
+      activeFlightAnim = null;
+    }
+    activeFlightEl = null;
+    hideFlightCardEl();
+    if (!options.keepFlightActive) {
+      setFlightActive(false);
+    }
+    if (!options.keepFlyingIn) {
+      heroSlot.classList.remove('is-flying-in');
+    }
+    if (options.clearDrawn) {
+      drawnCardIdx = -1;
+      stripEls.forEach(el => el.classList.remove('is-drawn'));
+    }
+  }
+
+  function getDeckCardRect(idx) {
+    const btn = stripEls[idx];
+    const cardEl = btn ? (btn.querySelector('.deck-card') || btn) : null;
+    const rect = cardEl ? cardEl.getBoundingClientRect() : null;
+    if (rect && rect.width >= 10 && rect.height >= 10) {
+      return rect;
+    }
+    return {
+      left: window.innerWidth * 0.5 - 32,
+      top: 56,
+      width: 64,
+      height: 96
+    };
+  }
+
+  function updateFlipBtn() {
+    btnFlipCard.classList.toggle('active', hero.flipped);
+    btnFlipCard.textContent = hero.flipped ? '🃏 翻回正面' : '🃏 翻看卡背';
+  }
+
+  function resetHeroPhysics() {
+    hero.hover = false;
+    hero.hasPrevPtr = false;
+    hero.vel = 0;
+    hero.activeHold = 0;
+    hero.revealPulse = 0;
+    hero.surge = 0;
+    hero.surgeVel = 0;
+    hero.tx = 0;
+    hero.ty = 0;
+    hero.cx = 0;
+    hero.cy = 0;
+    hero.flipped = false;
+    hero.flipAng = 0;
+    updateFlipBtn();
+  }
+
+  function syncDeckClasses() {
+    stripEls.forEach((el, i) => {
+      const isActive = i === activeIndex;
+      const isDrawn = i === drawnCardIdx;
+      const isUnlocked = unlockedCards.has(i);
+      el.classList.toggle('active', isActive);
+      el.classList.toggle('is-drawn', isDrawn);
+      el.classList.toggle('unlocked', isUnlocked);
+      el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+  }
+
+  function foldToIdle(options = {}) {
+    const returningIdx = activeIndex;
+    const midFlightRect = activeFlightEl ? activeFlightEl.getBoundingClientRect() : null;
+    const shouldAnimate = !options.instant && returningIdx >= 0 && canAnimateFlight();
+
+    let fromRect = null;
+    let toRect = null;
+    if (shouldAnimate) {
+      fromRect = (midFlightRect && midFlightRect.width >= 20 && midFlightRect.height >= 20)
+        ? midFlightRect
+        : heroHolo3d.getBoundingClientRect();
+      toRect = getDeckCardRect(returningIdx);
+    }
+
+    cancelActiveFlight({ clearDrawn: !shouldAnimate, keepFlightActive: shouldAnimate });
+    clearLandingRing();
+
+    activeIndex = -1;
+    cardsStage.classList.remove('has-active');
+    heroAura.classList.remove('visible');
+    dock.classList.remove('visible');
+    btnFlipCard.style.display = 'none';
+    btnFoldCard.style.display = 'none';
+    heroFocused = false;
+
+    if (!options.instant && returningIdx >= 0 && window.DIGIMON_SFX && typeof window.DIGIMON_SFX.playCardReturn === 'function') {
+      window.DIGIMON_SFX.playCardReturn();
+    }
+
+    if (shouldAnimate && fromRect && fromRect.width >= 20 && fromRect.height >= 20) {
+      setFlightActive(true);
+      // Hide hero stage instantly without slow fade while flying card glides back into top deck
+      heroSlot.style.transition = 'none';
+      heroSlot.classList.remove('focused', 'revealing', 'switching', 'is-flying-in');
+      void heroSlot.offsetWidth;
+      heroSlot.style.transition = '';
+
+      drawnCardIdx = returningIdx;
+      resetHeroPhysics();
+      syncDeckClasses();
+      syncHeroFallback();
+
+      const card = PACK_CARDS[returningIdx];
+      const myToken = ++flightToken;
+
+      const fromCx = fromRect.left + fromRect.width * 0.5;
+      const fromCy = fromRect.top + fromRect.height * 0.5;
+      const toCx = toRect.left + toRect.width * 0.5;
+      const toCy = toRect.top + toRect.height * 0.5;
+      const dx = toCx - fromCx;
+      const dy = toCy - fromCy;
+      const endScale = Math.max(0.12, Math.min(0.95, toRect.height / fromRect.height));
+      const midScale = (1 + endScale) * 0.48;
+      const startTransform = 'translate3d(0px, 0px, 0px) scale(1) rotateY(0deg) rotateX(0deg)';
+
+      const flightEl = prepareFlightCardEl(card, fromRect, startTransform, 1);
+      activeFlightEl = flightEl;
+
+      pendingFlightRaf = requestAnimationFrame(() => {
+        pendingFlightRaf = null;
+        if (myToken !== flightToken || !flightEl) return;
+
+        const anim = flightEl.animate([
+          {
+            offset: 0,
+            transform: startTransform,
+            opacity: 1
+          },
+          {
+            offset: 0.42,
+            transform: `translate3d(${(dx * 0.46).toFixed(2)}px, ${(dy * 0.42 - 22).toFixed(2)}px, 40px) scale(${midScale.toFixed(4)}) rotateY(-12deg) rotateX(-4deg)`,
+            opacity: 0.98
+          },
+          {
+            offset: 1,
+            transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) scale(${endScale.toFixed(4)}) rotateY(-26deg) rotateX(6deg)`,
+            opacity: 0.92
+          }
+        ], {
+          duration: 300,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards'
+        });
+
+        activeFlightAnim = anim;
+        anim.onfinish = () => {
+          if (myToken !== flightToken) return;
+          anim.onfinish = null;
+          anim.oncancel = null;
+          activeFlightAnim = null;
+          try { anim.cancel(); } catch (_) {}
+          hideFlightCardEl();
+          activeFlightEl = null;
+          setFlightActive(false);
+          drawnCardIdx = -1;
+          syncDeckClasses();
+        };
+      });
+      return;
+    }
+
+    setFlightActive(false);
+    drawnCardIdx = -1;
+    heroSlot.classList.remove('focused', 'revealing', 'switching', 'is-flying-in');
+    resetHeroPhysics();
+    syncDeckClasses();
+    syncHeroFallback();
+  }
+
+  function applyCardMetadata(idx, mode) {
+    const card = PACK_CARDS[idx];
+    document.documentElement.style.setProperty('--card-accent', card.accentHex);
+    document.documentElement.style.setProperty('--card-accent-rgb', card.accentRgb);
+
+    heroIndexEl.textContent = `${idx + 1} / ${PACK_CARDS.length}`;
+    heroNameEl.textContent = card.fullName;
+    heroRarityEl.textContent = card.code;
+
+    syncDeckClasses();
+
+    if (sharedGl) {
+      sharedGl.setActiveCard(card.id);
+    }
+    syncHeroFallback();
+
+    if (mode === 'reveal' || mode === 'swap') {
+      heroSlot.classList.remove('revealing', 'switching');
+      void heroSlot.offsetWidth;
+      heroSlot.classList.add(mode === 'reveal' ? 'revealing' : 'switching');
+    }
+  }
+
+  function completeDrawLanding(card, silent) {
+    setFlightActive(false);
+
+    hero.tx = 0;
+    hero.ty = 0;
+    hero.cx = 0;
+    hero.cy = 0;
+    hero.flipAng = 0;
+    heroHolo3d.style.transform = 'rotateX(0deg) rotateY(0deg)';
+
+    // Hide flight proxy & immediately reveal the pre-rendered 2.5D card (0ms, no FBO rebuild)
+    hideFlightCardEl();
+    activeFlightEl = null;
+
+    heroSlot.style.transition = 'none';
+    heroSlot.classList.remove('is-flying-in');
+    void heroSlot.offsetWidth;
+    heroSlot.style.transition = '';
+
+    if (!silent) {
+      hero.surge = 0.35;
+      hero.surgeVel = 7.4;
+      hero.revealPulse = 1.0;
+      hero.activeHold = 1.0;
+
+      if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.playCardLand === 'function') {
+        window.DIGIMON_SFX.playCardLand();
+      }
+      triggerLandingRing(card.accentHex);
+      const landRect = heroHolo3d.getBoundingClientRect();
+      fireRevealBurst(
+        landRect.left + landRect.width * 0.5,
+        landRect.top + landRect.height * 0.5,
+        card.accentHex
+      );
+    }
+  }
+
+  function drawCardFromDeck(idx, options = {}) {
+    clearTimeout(autoDrawFirstTimer);
+    autoDrawFirstTimer = null;
+    const normalized = ((idx % PACK_CARDS.length) + PACK_CARDS.length) % PACK_CARDS.length;
+    if (normalized === activeIndex && !options.force && !activeFlightAnim && pendingFlightRaf === null && landingTimer === null) {
+      if (!options.silent) {
+        hero.revealPulse = 0.85;
+        hero.surgeVel = Math.max(hero.surgeVel, 5.2);
+        hero.activeHold = 0.9;
+      }
+      return;
+    }
+
+    // Cancel any previous flight cleanly before starting the new draw (safe for rapid clicks/keys)
+    cancelActiveFlight({ keepFlyingIn: true });
+    clearLandingRing();
+
+    // Capture exact deck card start rect before top tray tightens or slot empties
+    const wasIdle = !cardsStage.classList.contains('has-active');
+    const fromRect = getDeckCardRect(normalized);
+    const card = PACK_CARDS[normalized];
+    const myToken = ++flightToken;
+
+    activeIndex = normalized;
+    drawnCardIdx = normalized;
+    unlockedCards.add(activeIndex);
+    updateDeckSpread(-1);
+
+    // Prepare hero stage & hide real WebGL slot until flight impact
+    heroSlot.classList.remove('revealing', 'switching');
+    heroSlot.classList.add('is-flying-in');
+    heroAura.classList.add('visible');
+    dock.classList.add('visible');
+    btnFlipCard.style.display = 'inline-flex';
+    btnFoldCard.style.display = 'inline-flex';
+
+    hero.flipped = false;
+    hero.flipAng = 0;
+    hero.tx = 0;
+    hero.ty = 0;
+    hero.cx = 0;
+    hero.cy = 0;
+    heroHolo3d.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    updateFlipBtn();
+
+    // O(1) pre-cached texture set swap before flight starts
+    applyCardMetadata(activeIndex, null);
+
+    // Measure settled final target rect with 0px drift while preserving smooth top-tray tuck transition
+    let toRect;
+    if (wasIdle) {
+      cardStripWrap.style.transition = 'none';
+      cardsStage.classList.add('has-active');
+      void heroSlot.offsetWidth;
+      toRect = heroHolo3d.getBoundingClientRect();
+      cardsStage.classList.remove('has-active');
+      void cardStripWrap.offsetWidth;
+      cardStripWrap.style.transition = '';
+      cardsStage.classList.add('has-active');
+    } else {
+      cardsStage.classList.add('has-active');
+      void heroSlot.offsetWidth;
+      toRect = heroHolo3d.getBoundingClientRect();
+    }
+
+    // Sync canvas & HDR Bloom FBOs once before takeoff (no-op if within tolerance)
+    // and silently pre-render 1 warm frame of the target card onto hidden #gl-hero
+    if (sharedGl) {
+      sharedGl.syncSize();
+      sharedGl.render(0, 0, depthVal, glowVal, foilVal, activeFinish, performance.now() * 0.001, 0.28, sparkleVal);
+    }
+
+    const shouldAnimate = !options.silent && canAnimateFlight() && toRect.width >= 20 && toRect.height >= 20;
+
+    if (!shouldAnimate) {
+      completeDrawLanding(card, Boolean(options.silent));
+      return;
+    }
+
+    // Pause WebGL rendering & background texture uploads only during mid-air flight
+    setFlightActive(true);
+
+    // FLIP: position persistent flight card at final hero target rect, invert back to top deck card slot
+    if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.playCardDraw === 'function') {
+      window.DIGIMON_SFX.playCardDraw();
+    }
+
+    const fromCx = fromRect.left + fromRect.width * 0.5;
+    const fromCy = fromRect.top + fromRect.height * 0.5;
+    const toCx = toRect.left + toRect.width * 0.5;
+    const toCy = toRect.top + toRect.height * 0.5;
+    const dx = fromCx - toCx;
+    const dy = fromCy - toCy;
+    const startScale = Math.max(0.12, Math.min(0.95, fromRect.height / toRect.height));
+    const pullLift = Math.min(42, Math.max(24, fromRect.top - 4));
+    const pullScale = Math.min(0.54, Math.max(startScale * 1.24, startScale + 0.05));
+    const startTransform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) scale(${startScale.toFixed(4)}) rotateY(-26deg) rotateX(6deg)`;
+
+    const flightEl = prepareFlightCardEl(card, toRect, startTransform, 0.96);
+    activeFlightEl = flightEl;
+
+    // Two-frame separated FLIP launch: isolate layout measurement from Web Animations API start frame
+    pendingFlightRaf = requestAnimationFrame(() => {
+      pendingFlightRaf = null;
+      if (myToken !== flightToken || !flightEl) return;
+
+      const anim = flightEl.animate([
+        {
+          offset: 0,
+          transform: startTransform,
+          opacity: 0.96,
+          easing: 'cubic-bezier(0.22, 0.9, 0.36, 1)'
+        },
+        {
+          offset: 0.24,
+          transform: `translate3d(${(dx * 0.86).toFixed(2)}px, ${(dy - pullLift).toFixed(2)}px, 60px) scale(${pullScale.toFixed(4)}) rotateY(-10deg) rotateX(-4deg)`,
+          opacity: 1,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
+        },
+        {
+          offset: 0.82,
+          transform: 'translate3d(0px, 4px, 32px) scale(1.02) rotateY(1.5deg) rotateX(2deg)',
+          opacity: 1,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+        },
+        {
+          offset: 1,
+          transform: 'translate3d(0px, 0px, 0px) scale(1) rotateY(0deg) rotateX(0deg)',
+          opacity: 1
+        }
+      ], {
+        duration: 380,
+        fill: 'forwards'
+      });
+
+      activeFlightAnim = anim;
+      let impactTriggered = false;
+
+      const triggerImpactLanding = () => {
+        if (impactTriggered || myToken !== flightToken) return;
+        impactTriggered = true;
+        if (landingTimer !== null) {
+          clearTimeout(landingTimer);
+          landingTimer = null;
+        }
+        anim.onfinish = null;
+        anim.oncancel = null;
+        if (activeFlightAnim === anim) {
+          activeFlightAnim = null;
+        }
+        try { anim.cancel(); } catch (_) {}
+        completeDrawLanding(card, false);
+      };
+
+      // Trigger 2.5D pop-out, landing ring, particles & SFX right at ~80% impact (305ms) for zero-pause flow
+      landingTimer = setTimeout(() => {
+        landingTimer = null;
+        triggerImpactLanding();
+      }, 305);
+
+      anim.onfinish = () => {
+        if (impactTriggered || myToken !== flightToken) return;
+        triggerImpactLanding();
+      };
+    });
+  }
+
+  function selectCard(idx, options = {}) {
+    drawCardFromDeck(idx, options);
+  }
+
+  // =========================================================
+  // 5. IMMERSIVE MODE + TOP-EDGE DECK PEEK + KEYBOARD NAV
+  // =========================================================
+  function setImmersive(enabled) {
+    isImmersive = Boolean(enabled);
+    document.body.classList.toggle('immersive', isImmersive);
+    if (!isImmersive) {
+      document.body.classList.remove('strip-peek');
+    }
+    btnImmersive.classList.toggle('active', isImmersive);
+    btnImmersive.setAttribute('aria-pressed', String(isImmersive));
+    requestAnimationFrame(() => syncHeroCanvasResolution());
+  }
+  btnImmersive.addEventListener('click', () => setImmersive(!isImmersive));
+  btnExitImmersive.addEventListener('click', () => setImmersive(false));
+
+  // Subtle top-edge hover reveals the 6-card upright deck in Pure View mode
+  window.addEventListener('pointermove', e => {
+    if (!isImmersive || !isPackOpen) return;
+    if (e.clientY <= 72) {
+      document.body.classList.add('strip-peek');
+    } else if (e.clientY > 210 && !cardStripWrap.matches(':hover')) {
+      document.body.classList.remove('strip-peek');
+    }
+  });
+  cardStripWrap.addEventListener('pointerleave', e => {
+    if (isImmersive && e.clientY > 170) {
+      document.body.classList.remove('strip-peek');
+    }
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target;
+    if (target && (
+      target.isContentEditable ||
+      target.tagName === 'TEXTAREA' ||
+      (target.tagName === 'INPUT' && !['range', 'button', 'checkbox', 'radio'].includes(target.type))
+    )) {
+      return;
+    }
+
+    if (e.key === 'h' || e.key === 'H') {
+      e.preventDefault();
+      setImmersive(!isImmersive);
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (isImmersive) {
+        e.preventDefault();
+        setImmersive(false);
+      } else if (heroFocused) {
+        e.preventDefault();
+        heroFocused = false;
+        heroSlot.classList.remove('focused');
+      }
+      return;
+    }
+
+    if (!isPackOpen) return;
+
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      selectCard(activeIndex < 0 ? PACK_CARDS.length - 1 : activeIndex - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      selectCard(activeIndex < 0 ? 0 : activeIndex + 1);
+    } else if (e.key >= '1' && e.key <= '6') {
+      const digitIdx = parseInt(e.key, 10) - 1;
+      if (digitIdx >= 0 && digitIdx < PACK_CARDS.length) {
+        e.preventDefault();
+        selectCard(digitIdx);
+      }
+    }
+  });
+
+  // =========================================================
+  // 6. BOOSTER PACK WEIGHTY DAMPED INERTIA & REAL FOIL TEAR INTERACTION
+  // =========================================================
+  let packTargetRx = 0;
+  let packTargetRy = 0;
+  let packTargetRz = 0;
+  let packTargetMx = 50;
+  let packTargetMy = 50;
+  let packCurrRx = 0;
+  let packCurrRy = 0;
+  let packCurrRz = 0;
+  let packCurrMx = 50;
+  let packCurrMy = 50;
+  let packCurrDeg = 125;
+  let currentTearRatio = 0;
+  let autoTearing = false;
+  let autoTearRaf = null;
+  let tearReboundRaf = null;
+  let openPackTimer = null;
+  let packStageHidden = false;
+  let packStyleDirty = true;
+
+  function syncPackTransform() {
+    packBody.style.transform = `rotateX(${packCurrRx.toFixed(2)}deg) rotateY(${packCurrRy.toFixed(2)}deg) rotateZ(${packCurrRz.toFixed(2)}deg)`;
+    packBody.style.setProperty('--mx', `${packCurrMx.toFixed(1)}%`);
+    packBody.style.setProperty('--my', `${packCurrMy.toFixed(1)}%`);
+    packBody.style.setProperty('--pack-deg', `${packCurrDeg.toFixed(1)}deg`);
+  }
+
+  function resetPackTargets() {
+    packTargetRx = 0;
+    packTargetRy = 0;
+    packTargetRz = 0;
+    packTargetMx = 50;
+    packTargetMy = 50;
+    packStyleDirty = true;
+  }
+
+  packBody.style.setProperty('--tear', '0');
+  syncPackTransform();
+
+  function stepPackPhysics(dt) {
+    // Pause pack tilt & foil light calculations once pack stage is opened and hidden
+    if (packStageHidden) return;
+
+    // Weighty foil pack damping (~0.09 per 60fps frame, frame-rate independent)
+    const damp = 1 - Math.pow(1 - 0.09, dt * 60);
+    const dRx = packTargetRx - packCurrRx;
+    const dRy = packTargetRy - packCurrRy;
+    const dRz = packTargetRz - packCurrRz;
+    const dMx = packTargetMx - packCurrMx;
+    const dMy = packTargetMy - packCurrMy;
+    const targetDeg = 125 + (packTargetRy / 12.2) * 48 - (packTargetRx / 10.5) * 14;
+    const dDeg = targetDeg - packCurrDeg;
+
+    const moving =
+      Math.abs(dRx) > 0.005 ||
+      Math.abs(dRy) > 0.005 ||
+      Math.abs(dRz) > 0.005 ||
+      Math.abs(dMx) > 0.02 ||
+      Math.abs(dMy) > 0.02 ||
+      Math.abs(dDeg) > 0.02;
+
+    if (!moving && !packStyleDirty) return;
+
+    if (moving) {
+      packCurrRx += dRx * damp;
+      packCurrRy += dRy * damp;
+      packCurrRz += dRz * damp;
+      packCurrMx += dMx * damp;
+      packCurrMy += dMy * damp;
+      packCurrDeg += dDeg * damp;
+    } else {
+      packCurrRx = packTargetRx;
+      packCurrRy = packTargetRy;
+      packCurrRz = packTargetRz;
+      packCurrMx = packTargetMx;
+      packCurrMy = packTargetMy;
+      packCurrDeg = targetDeg;
+    }
+
+    syncPackTransform();
+    packStyleDirty = false;
+  }
+
+  function cancelTearAnimations() {
+    if (tearReboundRaf) {
+      cancelAnimationFrame(tearReboundRaf);
+      tearReboundRaf = null;
+    }
+    if (autoTearRaf) {
+      cancelAnimationFrame(autoTearRaf);
+      autoTearRaf = null;
+    }
+    autoTearing = false;
+  }
+
+  function applyTearVisual(ratio, applyTorque = true) {
+    const clamped = Math.max(0, Math.min(1, ratio));
+    currentTearRatio = clamped;
+    packBody.style.setProperty('--tear', clamped.toFixed(3));
+
+    const zoneW = tearZone.getBoundingClientRect().width || 338;
+    const trackW = Math.max(1, zoneW - 28);
+    const maxHandleTravel = Math.max(1, zoneW - 42);
+    tearProgress.style.width = clamped <= 0.001 ? '0%' : `${(clamped * trackW).toFixed(1)}px`;
+    tearHandle.style.left = `${(6 + clamped * maxHandleTravel).toFixed(1)}px`;
+
+    if (applyTorque) {
+      // Tactile foil-tear tension torque simulating physical drag on the top seal
+      packTargetRx = -2.4 * clamped;
+      packTargetRy = (clamped - 0.35) * 7.2;
+      packTargetRz = -clamped * 2.2;
+      packTargetMx = 14 + clamped * 76;
+      packTargetMy = 16 + clamped * 10;
+      packStyleDirty = true;
+    }
+  }
+
+  function startTearRebound() {
+    cancelTearAnimations();
+    const startRatio = currentTearRatio;
+    resetPackTargets();
+    if (startRatio <= 0.002) {
+      currentTearRatio = 0;
+      packBody.style.setProperty('--tear', '0');
+      tearProgress.style.width = '0%';
+      tearHandle.style.left = '6px';
+      tearHandle.style.animation = '';
+      packBody.classList.remove('is-dragging');
+      return;
+    }
+
+    const duration = 260;
+    const startTs = performance.now();
+    function stepRebound(now) {
+      if (isPackOpen || tearing || autoTearing) {
+        tearReboundRaf = null;
+        return;
+      }
+      const progress = Math.min(1, (now - startTs) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const val = startRatio * (1 - eased);
+      applyTearVisual(val, false);
+      if (progress < 1) {
+        tearReboundRaf = requestAnimationFrame(stepRebound);
+      } else {
+        tearReboundRaf = null;
+        currentTearRatio = 0;
+        packBody.style.setProperty('--tear', '0');
+        tearProgress.style.width = '0%';
+        tearHandle.style.left = '6px';
+        tearHandle.style.animation = '';
+        packBody.classList.remove('is-dragging');
+      }
+    }
+    tearReboundRaf = requestAnimationFrame(stepRebound);
+  }
+
+  packWrap.addEventListener('pointermove', e => {
+    if (isPackOpen || tearing || autoTearing) return;
+    const r = packWrap.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    // Weighty, restrained tilt within ±13deg + subtle gravitational roll
+    packTargetRx = -ny * 10.5;
+    packTargetRy = nx * 12.2;
+    packTargetRz = nx * ny * 1.4;
+    packTargetMx = 50 + nx * 50;
+    packTargetMy = 50 + ny * 50;
+    packStyleDirty = true;
+  });
+  packWrap.addEventListener('pointerleave', () => {
+    if (isPackOpen || tearing || autoTearing) return;
+    resetPackTargets();
+  });
+
+  function openPack() {
+    if (isPackOpen) return;
+    cancelTearAnimations();
+    tearing = false;
+    isPackOpen = true;
+
+    applyTearVisual(1, false);
+    packBody.classList.remove('is-dragging');
+    packBody.classList.add('tearing');
+    resetPackTargets();
+
+    const r = packWrap.getBoundingClientRect();
+    fireBurst(r.left + r.width / 2, r.top + 60);
+    if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.playPackOpen === 'function') {
+      window.DIGIMON_SFX.playPackOpen();
+    }
+
+    // Stay in waiting state briefly while 6 standing cards appear, then auto-draw card #1
+    unlockedCards.clear();
+    foldToIdle({ instant: true });
+
+    clearTimeout(openPackTimer);
+    clearTimeout(autoDrawFirstTimer);
+    openPackTimer = setTimeout(() => {
+      packStage.classList.add('opened');
+      packStageHidden = true;
+      cardsStage.classList.add('visible');
+      btnRepack.style.display = 'inline-flex';
+      if (sharedGl) {
+        sharedGl.syncSize();
+      }
+
+      clearTimeout(stripReadyTimer);
+      stripReadyTimer = setTimeout(() => {
+        if (isPackOpen) cardsStage.classList.add('strip-ready');
+      }, 980);
+
+      clearTimeout(autoDrawFirstTimer);
+      autoDrawFirstTimer = setTimeout(() => {
+        autoDrawFirstTimer = null;
+        if (isPackOpen && activeIndex === -1 && !activeFlightAnim) {
+          drawCardFromDeck(0);
+        }
+      }, 420);
+    }, 600);
+  }
+
+  function triggerAutoTear() {
+    if (isPackOpen || autoTearing) return;
+    cancelTearAnimations();
+    tearing = false;
+    autoTearing = true;
+    tearHandle.style.animation = 'none';
+    packBody.classList.add('is-dragging');
+
+    const startRatio = currentTearRatio;
+    let lastAutoDragSfx = startRatio;
+    const duration = 240;
+    const startTs = performance.now();
+
+    function stepAutoTear(now) {
+      if (isPackOpen) {
+        autoTearRaf = null;
+        autoTearing = false;
+        return;
+      }
+      const progress = Math.min(1, (now - startTs) / duration);
+      const eased = 1 - Math.pow(1 - progress, 2.4);
+      const val = startRatio + (1 - startRatio) * eased;
+      applyTearVisual(val, true);
+      if (progress < 1 && val - lastAutoDragSfx >= 0.08) {
+        lastAutoDragSfx = val;
+        if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.playTearDrag === 'function') {
+          window.DIGIMON_SFX.playTearDrag(val);
+        }
+      }
+      if (progress < 1) {
+        autoTearRaf = requestAnimationFrame(stepAutoTear);
+      } else {
+        autoTearRaf = null;
+        autoTearing = false;
+        packBody.classList.remove('is-dragging');
+        openPack();
+      }
+    }
+    autoTearRaf = requestAnimationFrame(stepAutoTear);
+  }
+
+  btnOpenNow.addEventListener('click', triggerAutoTear);
+
+  function getTearRatioFromEvent(e) {
+    const r = tearZone.getBoundingClientRect();
+    const trackW = Math.max(1, r.width - 28);
+    return Math.max(0, Math.min(1, (e.clientX - r.left - 14) / trackW));
+  }
+
+  tearZone.addEventListener('pointerdown', e => {
+    if (isPackOpen || autoTearing) return;
+    e.preventDefault();
+    cancelTearAnimations();
+    tearing = true;
+    packBody.classList.add('is-dragging');
+    tearZone.setPointerCapture(e.pointerId);
+    tearHandle.style.animation = 'none';
+    applyTearVisual(getTearRatioFromEvent(e), true);
+  });
+  tearZone.addEventListener('pointermove', e => {
+    if (!tearing || isPackOpen || autoTearing) return;
+    const ratio = getTearRatioFromEvent(e);
+    applyTearVisual(ratio, true);
+    if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.playTearDrag === 'function') {
+      window.DIGIMON_SFX.playTearDrag(ratio);
+    }
+    if (ratio >= 0.76) {
+      tearing = false;
+      if (tearZone.hasPointerCapture(e.pointerId)) {
+        tearZone.releasePointerCapture(e.pointerId);
+      }
+      packBody.classList.remove('is-dragging');
+      openPack();
+    }
+  });
+  function handleTearRelease(e) {
+    if (!tearing || isPackOpen || autoTearing) return;
+    tearing = false;
+    if (e && tearZone.hasPointerCapture(e.pointerId)) {
+      tearZone.releasePointerCapture(e.pointerId);
+    }
+    startTearRebound();
+  }
+  tearZone.addEventListener('pointerup', handleTearRelease);
+  tearZone.addEventListener('pointercancel', handleTearRelease);
+
+  btnRepack.addEventListener('click', () => {
+    cancelTearAnimations();
+    clearTimeout(openPackTimer);
+    clearTimeout(stripReadyTimer);
+    clearTimeout(autoDrawFirstTimer);
+    autoDrawFirstTimer = null;
+    isPackOpen = false;
+    tearing = false;
+    packStageHidden = false;
+    currentTearRatio = 0;
+
+    packBody.classList.remove('is-dragging', 'tearing');
+    packBody.style.setProperty('--tear', '0');
+    packTargetRx = 0;
+    packTargetRy = 0;
+    packTargetRz = 0;
+    packTargetMx = 50;
+    packTargetMy = 50;
+    packCurrRx = 0;
+    packCurrRy = 0;
+    packCurrRz = 0;
+    packCurrMx = 50;
+    packCurrMy = 50;
+    packCurrDeg = 125;
+    packStyleDirty = false;
+    syncPackTransform();
+
+    packStage.classList.remove('opened');
+    cardsStage.classList.remove('visible', 'strip-ready', 'has-active');
+    document.body.classList.remove('strip-peek');
+    btnRepack.style.display = 'none';
+    tearProgress.style.width = '0%';
+    tearHandle.style.left = '6px';
+    tearHandle.style.animation = '';
+    updateDeckSpread(-1);
+    unlockedCards.clear();
+    foldToIdle({ instant: true });
+  });
+
+  // =========================================================
+  // 7. HERO CARD 2.5D INTERACTION + 8 RARITY FINISH CONTROLS
+  // =========================================================
+  heroSlot.addEventListener('pointerenter', () => {
+    if (activeIndex < 0) return;
+    hero.hover = true;
+    hero.hasPrevPtr = false;
+  });
+  heroSlot.addEventListener('pointerleave', () => {
+    hero.hover = false;
+    hero.hasPrevPtr = false;
+  });
+  heroSlot.addEventListener('pointermove', e => {
+    if (activeIndex < 0) return;
+    const r = heroSlot.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    const now = performance.now();
+    if (hero.hasPrevPtr) {
+      const dtSec = Math.max(0.004, (now - hero.lastMoveTs) * 0.001);
+      const dist = Math.hypot(nx - hero.prevNx, ny - hero.prevNy);
+      if (dist > 0.002) {
+        const speed = dist / dtSec;
+        hero.vel = Math.min(2.6, Math.max(hero.vel, speed * 0.42) + dist * 1.45);
+        hero.activeHold = 1.0;
+      }
+    } else {
+      hero.activeHold = Math.max(hero.activeHold, 0.55);
+    }
+    hero.prevNx = nx;
+    hero.prevNy = ny;
+    hero.hasPrevPtr = true;
+    hero.lastMoveTs = now;
+    hero.tx = nx;
+    hero.ty = ny;
+  });
+  heroSlot.addEventListener('click', () => {
+    if (activeIndex < 0) return;
+    heroFocused = !heroFocused;
+    heroSlot.classList.toggle('focused', heroFocused);
+    requestAnimationFrame(() => syncHeroCanvasResolution());
+  });
+  function toggleHeroFlip() {
+    if (activeIndex < 0) return;
+    hero.flipped = !hero.flipped;
+    updateFlipBtn();
+    if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.playCardFlip === 'function') {
+      window.DIGIMON_SFX.playCardFlip();
+    }
+  }
+  heroSlot.addEventListener('dblclick', e => {
+    if (activeIndex < 0) return;
+    e.stopPropagation();
+    toggleHeroFlip();
+  });
+
+  btnPrevCard.addEventListener('click', () => {
+    if (isPackOpen) selectCard(activeIndex < 0 ? PACK_CARDS.length - 1 : activeIndex - 1);
+  });
+  btnNextCard.addEventListener('click', () => {
+    if (isPackOpen) selectCard(activeIndex < 0 ? 0 : activeIndex + 1);
+  });
+
+  btnFlipCard.addEventListener('click', () => {
+    toggleHeroFlip();
+  });
+  btnFoldCard.addEventListener('click', () => {
+    if (activeIndex >= 0) foldToIdle();
+  });
+
+  document.querySelectorAll('.fin-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeFinish = parseInt(btn.dataset.fin, 10);
+      document.querySelectorAll('.fin-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+  document.getElementById('slDepth').addEventListener('input', e => { depthVal = parseFloat(e.target.value); });
+  document.getElementById('slGlow').addEventListener('input', e => { glowVal = parseFloat(e.target.value); });
+  document.getElementById('slFoil').addEventListener('input', e => { foilVal = parseFloat(e.target.value); });
+  const slSparkle = document.getElementById('slSparkle');
+  slSparkle.value = String(defaultSparkle);
+  slSparkle.addEventListener('input', e => { sparkleVal = parseFloat(e.target.value); });
+
+  // =========================================================
+  // 8. MAIN 60FPS RENDER LOOP (SPRING-DRIVEN DYNAMIC SURGE)
+  // =========================================================
+  let lastLoopTs = 0;
+  function loop(t) {
+    const dt = lastLoopTs ? Math.min(0.05, Math.max(0.001, (t - lastLoopTs) * 0.001)) : 0.016;
+    lastLoopTs = t;
+    stepBurst();
+    stepPackPhysics(dt);
+    const sec = t * 0.001;
+    const now = performance.now();
+
+    if (!hero.hover) {
+      hero.tx = 0;
+      hero.ty = 0;
+    }
+    const follow = 1 - Math.exp(-dt * 9.0);
+    hero.cx += (hero.tx - hero.cx) * follow;
+    hero.cy += (hero.ty - hero.cy) * follow;
+
+    // Decay pointer velocity, reveal impulse & motion hold
+    hero.vel *= Math.exp(-dt * 5.8);
+    hero.revealPulse *= Math.exp(-dt * 2.6);
+    if (!hero.hover || (now - hero.lastMoveTs) > 160) {
+      hero.activeHold *= Math.exp(-dt * (hero.hover ? 3.2 : 5.5));
+    }
+
+    // Compute dynamic surge target from pointer velocity + view tilt + card reveal impulse
+    const viewMag = Math.hypot(hero.cx * 0.52, hero.cy * 0.52);
+    const velTerm = Math.min(1.0, hero.vel * 0.95);
+    const tiltTerm = Math.min(1.0, viewMag * 1.85) * hero.activeHold;
+    const revealTerm = hero.revealPulse * 0.92;
+    const targetSurge = (hero.flipped || activeIndex < 0)
+      ? 0.0
+      : Math.min(1.0, Math.max(velTerm, revealTerm, tiltTerm * 0.92 + velTerm * 0.45));
+
+    // Second-order spring ease: punchy slight elastic overshoot on lunge, smooth damped retract on rest
+    const lunging = targetSurge > hero.surge;
+    const stiffness = lunging ? 170.0 : 48.0;
+    const damping   = lunging ? 16.0  : 14.0;
+    const accel = (targetSurge - hero.surge) * stiffness - hero.surgeVel * damping;
+    hero.surgeVel += accel * dt;
+    hero.surge += hero.surgeVel * dt;
+    if (hero.surge < 0.0005 && targetSurge < 0.0005 && Math.abs(hero.surgeVel) < 0.01) {
+      hero.surge = 0.0;
+      hero.surgeVel = 0.0;
+    } else {
+      hero.surge = Math.max(0.0, Math.min(1.10, hero.surge));
+    }
+
+    const targetFlip = hero.flipped ? 180 : 0;
+    hero.flipAng += (targetFlip - hero.flipAng) * (1 - Math.exp(-dt * 6.5));
+
+    if (!isFlightActive) {
+      const rx = -hero.cy * 22;
+      const ry = hero.cx * 26 + hero.flipAng;
+      heroHolo3d.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+
+      if (sharedGl && isPackOpen && activeIndex >= 0) {
+        sharedGl.render(hero.cx, hero.cy, depthVal, glowVal, foilVal, activeFinish, sec, hero.surge, sparkleVal);
+      }
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
