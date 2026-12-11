@@ -1240,6 +1240,7 @@
 </style>
 <link rel="stylesheet" href="css/pack-realism.css?v=13" />
 <link rel="stylesheet" href="css/skill-callout.css?v=1" />
+<link rel="stylesheet" href="css/ui-polish.css?v=1" />
 </head>
 <body>
 
@@ -1321,6 +1322,7 @@
 <main class="cards-stage" id="cardsStage">
   <!-- Top 6-Card 3D Upright Layered Front-Face Card Deck -->
   <nav class="card-strip-wrap" id="cardStripWrap" aria-label="已拆出的 6 张竖立层叠正面卡牌">
+    <div class="deck-header"><span class="deck-title">BT-14 卡组</span><span class="deck-count" id="deckCount">0 / 6</span></div>
     <div class="card-strip" id="cardStrip" role="tablist"></div>
   </nav>
 
@@ -1382,13 +1384,25 @@
     <button class="fin-btn" data-fin="7">25周年碎钻</button>
   </div>
   <div class="slider-row">
-    <label>裸眼景深 <input type="range" id="slDepth" min="-1.5" max="2.5" step="0.05" value="1.7" /></label>
-    <label>轮廓泛光 <input type="range" id="slGlow" min="0" max="1.6" step="0.05" value="0.18" /></label>
-    <label>镭射强度 <input type="range" id="slFoil" min="0" max="2.0" step="0.05" value="0.70" /></label>
-    <label>星芒闪烁 <input type="range" id="slSparkle" min="0" max="2.0" step="0.05" value="1.15" /></label>
-    <span style="opacity:0.65">点击层叠立卡展开 / 再点收起 · 1~6 / ←→ 切卡 · 滑动卡面 2.5D 破框 · 单击放大 · 双击翻背</span>
+    <div class="slider-head"><span>裸眼景深</span><span class="slider-val" id="valDepth">1.70</span></div>
+    <input type="range" id="slDepth" min="-1.5" max="2.5" step="0.05" value="1.7" />
   </div>
+  <div class="slider-row">
+    <div class="slider-head"><span>轮廓泛光</span><span class="slider-val" id="valGlow">0.18</span></div>
+    <input type="range" id="slGlow" min="0" max="1.6" step="0.05" value="0.18" />
+  </div>
+  <div class="slider-row">
+    <div class="slider-head"><span>镭射强度</span><span class="slider-val" id="valFoil">0.70</span></div>
+    <input type="range" id="slFoil" min="0" max="2.0" step="0.05" value="0.70" />
+  </div>
+  <div class="slider-row">
+    <div class="slider-head"><span>星芒闪烁</span><span class="slider-val" id="valSparkle">1.15</span></div>
+    <input type="range" id="slSparkle" min="0" max="2.0" step="0.05" value="1.15" />
+  </div>
+  <button class="btn-reset-params" id="btnResetParams" type="button">↺ 重置默认参数</button>
 </div>
+
+<div class="ui-toast" id="uiToast" role="status" aria-live="polite"></div>
 
 <script src="js/star-sparkle.js?v=6"></script>
 <script src="js/card-sfx.js?v=1"></script>
@@ -2297,6 +2311,7 @@
 
   const cardsStage = document.getElementById('cardsStage');
   const cardStripWrap = document.getElementById('cardStripWrap');
+  const deckCountEl = document.getElementById('deckCount');
   const cardStrip = document.getElementById('cardStrip');
   const drawFlightLayer = document.getElementById('drawFlightLayer');
   const drawLandingRing = document.getElementById('drawLandingRing');
@@ -2322,6 +2337,19 @@
   const btnFoldCard = document.getElementById('btnFoldCard');
   const btnImmersive = document.getElementById('btnImmersive');
   const btnExitImmersive = document.getElementById('btnExitImmersive');
+  const uiToast = document.getElementById('uiToast');
+
+  let uiToastTimer = null;
+  function showToast(text) {
+    if (!uiToast || !text) return;
+    clearTimeout(uiToastTimer);
+    uiToast.textContent = text;
+    uiToast.classList.add('visible', 'is-visible', 'show');
+    uiToastTimer = setTimeout(() => {
+      uiToast.classList.remove('visible', 'is-visible', 'show');
+      uiToastTimer = null;
+    }, 1800);
+  }
 
   // --- Sound Effects (window.DIGIMON_SFX) safe bindings ---
   let sfxUnlocked = false;
@@ -2346,6 +2374,7 @@
     btnSfx.textContent = muted ? '🔇 静音' : '🔊 音效';
     btnSfx.setAttribute('aria-pressed', String(muted));
     btnSfx.classList.toggle('active', muted);
+    return muted;
   }
   syncSfxButton();
   btnSfx.addEventListener('click', () => {
@@ -2353,7 +2382,8 @@
     if (window.DIGIMON_SFX && typeof window.DIGIMON_SFX.toggleMute === 'function') {
       window.DIGIMON_SFX.toggleMute();
     }
-    syncSfxButton();
+    const muted = syncSfxButton();
+    showToast(muted ? '🔇 音效已静音' : '🔊 音效已开启');
   });
 
   const stripEls = [];
@@ -2423,6 +2453,12 @@
     activeIndicator.className = 'deck-active-indicator';
     activeIndicator.setAttribute('aria-hidden', 'true');
     btn.appendChild(activeIndicator);
+
+    const nameTip = document.createElement('span');
+    nameTip.className = 'deck-name-tip';
+    nameTip.textContent = card.nameZh || card.nameCn;
+    nameTip.setAttribute('aria-hidden', 'true');
+    btn.appendChild(nameTip);
 
     // Tactile hover pull-out: faces viewer cleanly while neighbors gently part
     btn.addEventListener('mouseenter', () => {
@@ -2750,6 +2786,12 @@
     updateFlipBtn();
   }
 
+  function syncDeckCount() {
+    if (deckCountEl) {
+      deckCountEl.textContent = `${unlockedCards.size} / ${PACK_CARDS.length}`;
+    }
+  }
+
   function syncDeckClasses() {
     stripEls.forEach((el, i) => {
       const isActive = i === activeIndex;
@@ -2760,7 +2802,9 @@
       el.classList.toggle('unlocked', isUnlocked);
       el.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
+    syncDeckCount();
   }
+  syncDeckCount();
 
   function foldToIdle(options = {}) {
     const returningIdx = activeIndex;
@@ -3144,13 +3188,18 @@
   // 5. IMMERSIVE MODE + TOP-EDGE DECK PEEK + KEYBOARD NAV
   // =========================================================
   function setImmersive(enabled) {
-    isImmersive = Boolean(enabled);
+    const next = Boolean(enabled);
+    const changed = next !== isImmersive;
+    isImmersive = next;
     document.body.classList.toggle('immersive', isImmersive);
     if (!isImmersive) {
       document.body.classList.remove('strip-peek');
     }
     btnImmersive.classList.toggle('active', isImmersive);
     btnImmersive.setAttribute('aria-pressed', String(isImmersive));
+    if (changed) {
+      showToast(isImmersive ? '👁 纯享模式 · 按 H / Esc 退出' : '已退出纯享模式');
+    }
     requestAnimationFrame(() => syncHeroCanvasResolution());
   }
   btnImmersive.addEventListener('click', () => setImmersive(!isImmersive));
@@ -3640,14 +3689,62 @@
     btn.addEventListener('click', () => {
       activeFinish = parseInt(btn.dataset.fin, 10);
       document.querySelectorAll('.fin-btn').forEach(b => b.classList.toggle('active', b === btn));
+      showToast(`工艺已切换 · ${btn.textContent.trim()}`);
     });
   });
-  document.getElementById('slDepth').addEventListener('input', e => { depthVal = parseFloat(e.target.value); });
-  document.getElementById('slGlow').addEventListener('input', e => { glowVal = parseFloat(e.target.value); });
-  document.getElementById('slFoil').addEventListener('input', e => { foilVal = parseFloat(e.target.value); });
+
+  function syncSliderUI(inputEl, valEl, decimals = 2) {
+    if (!inputEl) return 0;
+    const v = parseFloat(inputEl.value);
+    const min = parseFloat(inputEl.min);
+    const max = parseFloat(inputEl.max);
+    const pct = max > min ? Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100)) : 0;
+    inputEl.style.setProperty('--pct', `${pct.toFixed(1)}%`);
+    if (valEl) {
+      valEl.textContent = v.toFixed(decimals);
+    }
+    return v;
+  }
+
+  const slDepth = document.getElementById('slDepth');
+  const slGlow = document.getElementById('slGlow');
+  const slFoil = document.getElementById('slFoil');
   const slSparkle = document.getElementById('slSparkle');
-  slSparkle.value = String(defaultSparkle);
-  slSparkle.addEventListener('input', e => { sparkleVal = parseFloat(e.target.value); });
+  const valDepth = document.getElementById('valDepth');
+  const valGlow = document.getElementById('valGlow');
+  const valFoil = document.getElementById('valFoil');
+  const valSparkle = document.getElementById('valSparkle');
+  const btnResetParams = document.getElementById('btnResetParams');
+
+  const DEFAULT_PARAMS = {
+    depth: 1.7,
+    glow: 0.18,
+    foil: 0.70,
+    sparkle: defaultSparkle
+  };
+
+  slSparkle.value = String(DEFAULT_PARAMS.sparkle);
+  depthVal = syncSliderUI(slDepth, valDepth, 2);
+  glowVal = syncSliderUI(slGlow, valGlow, 2);
+  foilVal = syncSliderUI(slFoil, valFoil, 2);
+  sparkleVal = syncSliderUI(slSparkle, valSparkle, 2);
+
+  slDepth.addEventListener('input', () => { depthVal = syncSliderUI(slDepth, valDepth, 2); });
+  slGlow.addEventListener('input', () => { glowVal = syncSliderUI(slGlow, valGlow, 2); });
+  slFoil.addEventListener('input', () => { foilVal = syncSliderUI(slFoil, valFoil, 2); });
+  slSparkle.addEventListener('input', () => { sparkleVal = syncSliderUI(slSparkle, valSparkle, 2); });
+
+  btnResetParams.addEventListener('click', () => {
+    slDepth.value = String(DEFAULT_PARAMS.depth);
+    slGlow.value = String(DEFAULT_PARAMS.glow);
+    slFoil.value = String(DEFAULT_PARAMS.foil);
+    slSparkle.value = String(DEFAULT_PARAMS.sparkle);
+    depthVal = syncSliderUI(slDepth, valDepth, 2);
+    glowVal = syncSliderUI(slGlow, valGlow, 2);
+    foilVal = syncSliderUI(slFoil, valFoil, 2);
+    sparkleVal = syncSliderUI(slSparkle, valSparkle, 2);
+    showToast('↺ 已重置默认参数');
+  });
 
   // =========================================================
   // 8. MAIN 60FPS RENDER LOOP (SPRING-DRIVEN DYNAMIC SURGE)
